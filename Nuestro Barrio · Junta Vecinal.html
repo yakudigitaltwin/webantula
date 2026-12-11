@@ -197,7 +197,7 @@ textarea{resize:vertical;min-height:74px}
 <header>
   <div class="marca">
     <span class="logo">🏘️</span>
-    <h1 id="nombre-barrio">Nuestro Barrio</h1>
+    <h1 id="nombre-barrio">JUNTA VECINAL BARRIO MAMA ANTULA</h1>
     <span class="estado-conexion"><span class="punto" id="estado-dot"></span><span id="estado-texto">Demostración</span></span>
     <button class="boton-ajustes" data-accion="abrir-config" title="Configuración y conexión con Supabase">⚙️</button>
   </div>
@@ -600,7 +600,7 @@ const URL_SUPABASE = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 /* ---------- Configuración (por navegador) ---------- */
 let CFG = Object.assign(
   {
-    barrio: 'Nuestro Barrio',
+    barrio: 'JUNTA VECINAL BARRIO MAMA ANTULA',
     persona: '',
     telefonos: [
       { nombre:'Policía',  numero:'911' },
@@ -624,38 +624,38 @@ function datosDemo(){
   return {
     alertas: [
       { id: uid(), created_at: dias(2), tipo:'sospechoso', estado:'atendida',
-        descripcion:'Dos personas forcejeando con la reja del pasaje; se acercaron y se retiraron.',
-        direccion:'Pasaje Copihue 45', lat:-33.4522, lng:-70.6635, reportado_por:'Carolina Soto' },
+        descripcion:'Dos personas forcejeando con la reja de una vivienda; se acercaron y se retiraron.',
+        direccion:'Manzana 40 Lote 12', lat:-27.7073, lng:-64.2425, reportado_por:'Carolina Soto' },
       { id: uid(), created_at: dias(6), tipo:'robo_reciente', estado:'resuelta',
-        descripcion:'Le quitaron la bicicleta a un joven frente al minimarket.',
-        direccion:'Av. Los Alerces 1201', lat:-33.4551, lng:-70.6601, reportado_por:'Jorge Riquelme' },
+        descripcion:'Le quitaron la bicicleta a un joven frente al espacio verde.',
+        direccion:'Acceso Principal, Mza 57', lat:-27.7081, lng:-64.2442, reportado_por:'Jorge Riquelme' },
       { id: uid(), created_at: dias(9), tipo:'accidente', estado:'resuelta',
         descripcion:'Colisión menor entre dos autos; sin heridos, llegó la Policía.',
-        direccion:'Calle Los Aromos con Los Boldos', lat:-33.4498, lng:-70.6568, reportado_por:'María Fernández' }
+        direccion:'Entrada Barrio Mama Antula', lat:-27.7037, lng:-64.2381, reportado_por:'María Fernández' }
     ],
     reportes: [
-      { id: uid(), created_at: dias(1), categoria:'baches', titulo:'Bache grande frente al número 340',
-        direccion:'Calle Los Boldos 340', prioridad:'alta', estado:'recibido',
-        foto_url:null, lat:-33.4505, lng:-70.6579, reportado_por:'Pedro Herrera' },
-      { id: uid(), created_at: dias(3), categoria:'alumbrado', titulo:'Luminaria quemada en pasaje Los Notros',
-        direccion:'Pasaje Los Notros 22', prioridad:'alta', estado:'recibido',
-        foto_url:null, lat:-33.4536, lng:-70.6622, reportado_por:'Carolina Soto' },
+      { id: uid(), created_at: dias(1), categoria:'baches', titulo:'Bache grande frente a manzana 40',
+        direccion:'Manzana 40, frente a espacio verde', prioridad:'alta', estado:'recibido',
+        foto_url:null, lat:-27.7075, lng:-64.2430, reportado_por:'Pedro Herrera' },
+      { id: uid(), created_at: dias(3), categoria:'alumbrado', titulo:'Luminaria quemada en pasaje interno',
+        direccion:'Manzana 46, luminaria peatonal', prioridad:'alta', estado:'recibido',
+        foto_url:null, lat:-27.7065, lng:-64.2440, reportado_por:'Carolina Soto' },
       { id: uid(), created_at: dias(5), categoria:'basura', titulo:'Basura acumulada en la esquina de la plaza',
-        direccion:'Plaza del barrio, esquina poniente', prioridad:'media', estado:'en_proceso',
-        foto_url:null, lat:-33.4514, lng:-70.6610, reportado_por:'María Fernández' },
+        direccion:'Plaza del Barrio Mama Antula', prioridad:'media', estado:'en_proceso',
+        foto_url:null, lat:-27.7045, lng:-64.2425, reportado_por:'María Fernández' },
       { id: uid(), created_at: dias(8), categoria:'arboles', titulo:'Rama peligrosa sobre la vereda',
-        direccion:'Av. Los Alerces 870', prioridad:'media', estado:'resuelto',
-        foto_url:null, lat:-33.4560, lng:-70.6592, reportado_por:'Jorge Riquelme' }
+        direccion:'Av. Principal Mama Antula', prioridad:'media', estado:'resuelto',
+        foto_url:null, lat:-27.7020, lng:-64.2400, reportado_por:'Jorge Riquelme' }
     ],
     vecinos: [
-      { id: uid(), created_at: dias(20), nombre:'María Fernández', direccion:'Pasaje Copihue 12',
-        telefono:'+56 9 6123 4501', email:'maria.fernandez@ejemplo.cl', oficio:'Coordinadora de la directiva', voluntario:true },
-      { id: uid(), created_at: dias(18), nombre:'Jorge Riquelme', direccion:'Av. Los Alerces 340',
-        telefono:'+56 9 7234 5602', email:'', oficio:'Plomero', voluntario:false },
-      { id: uid(), created_at: dias(15), nombre:'Claudia Vásquez', direccion:'Calle Los Boldos 155',
-        telefono:'+56 9 8345 6703', email:'claudia.vasquez@ejemplo.cl', oficio:'Electricista', voluntario:false },
-      { id: uid(), created_at: dias(10), nombre:'Pedro Herrera', direccion:'Pasaje Los Notros 8',
-        telefono:'+56 9 9456 7804', email:'', oficio:'Primeros auxilios', voluntario:true }
+      { id: uid(), created_at: dias(20), nombre:'María Fernández', direccion:'Barrio Mama Antula, Manzana 45 Lote 8',
+        telefono:'+54 9 385 412 3456', email:'maria.fernandez@ejemplo.com.ar', oficio:'Coordinadora de la directiva', voluntario:true },
+      { id: uid(), created_at: dias(18), nombre:'Jorge Riquelme', direccion:'Barrio Mama Antula, Manzana 40 Lote 15',
+        telefono:'+54 9 385 523 4567', email:'', oficio:'Plomero', voluntario:false },
+      { id: uid(), created_at: dias(15), nombre:'Claudia Vásquez', direccion:'Barrio Mama Antula, Manzana 72 Lote 3',
+        telefono:'+54 9 385 634 5678', email:'claudia.vasquez@ejemplo.com.ar', oficio:'Electricista', voluntario:false },
+      { id: uid(), created_at: dias(10), nombre:'Pedro Herrera', direccion:'Barrio Mama Antula, Manzana 90 Lote 20',
+        telefono:'+54 9 385 745 6789', email:'', oficio:'Primeros auxilios', voluntario:true }
     ]
   };
 }
