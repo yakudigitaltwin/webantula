@@ -197,7 +197,7 @@ textarea{resize:vertical;min-height:74px}
 <header>
   <div class="marca">
     <span class="logo">🏘️</span>
-    <h1 id="nombre-barrio">Nuestro Barrio</h1>
+    <h1 id="nombre-barrio">JUNTA VECINAL BARRIO MAMA ANTULA</h1>
     <span class="estado-conexion"><span class="punto" id="estado-dot"></span><span id="estado-texto">Demostración</span></span>
     <button class="boton-ajustes" data-accion="abrir-config" title="Configuración y conexión con Supabase">⚙️</button>
   </div>
@@ -305,7 +305,7 @@ textarea{resize:vertical;min-height:74px}
     <div class="cabecera-modal">
       <button type="button" class="cierre-modal" data-accion="cerrar-modal">✕</button>
       <h2>🚨 Nueva alerta SOS</h2>
-      <p>Se envía a todos los vecinos conectados. En una emergencia real, llama primero a Carabineros.</p>
+      <p>Se envía a todos los vecinos conectados. En una emergencia real, llama primero a la Policía (911).</p>
     </div>
     <div class="campo">
       <label>Tipo de alerta</label>
@@ -602,12 +602,12 @@ const URL_SUPABASE = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 /* ---------- Configuración (por navegador) ---------- */
 let CFG = Object.assign(
   {
-    barrio: 'Nuestro Barrio',
+    barrio: 'JUNTA VECINAL BARRIO MAMA ANTULA',
     persona: '',
     telefonos: [
-      { nombre:'Carabineros', numero:'133' },
-      { nombre:'Bomberos',    numero:'132' },
-      { nombre:'SAMU',        numero:'131' }
+      { nombre:'Policía',  numero:'911' },
+      { nombre:'Bomberos', numero:'100' },
+      { nombre:'SAME',     numero:'107' }
     ],
     sbUrl: '', sbKey: ''
   },
@@ -632,7 +632,7 @@ function datosDemo(){
         descripcion:'Le quitaron la bicicleta a un joven frente al minimarket.',
         direccion:'Av. Los Alerces 1201', lat:-33.4551, lng:-70.6601, reportado_por:'Jorge Riquelme' },
       { id: uid(), created_at: dias(9), tipo:'accidente', estado:'resuelta',
-        descripcion:'Colisión menor entre dos autos; sin heridos, llegó Carabineros.',
+        descripcion:'Colisión menor entre dos autos; sin heridos, llegó la Policía.',
         direccion:'Calle Los Aromos con Los Boldos', lat:-33.4498, lng:-70.6568, reportado_por:'María Fernández' }
     ],
     reportes: [
@@ -1246,7 +1246,7 @@ function llenarConfigForm(){
   renderConexion();
 }
 function guardarAjustes(){
-  CFG.barrio = $('#cfg-barrio').value.trim() || 'Nuestro Barrio';
+  CFG.barrio = $('#cfg-barrio').value.trim() || 'JUNTA VECINAL BARRIO MAMA ANTULA';
   CFG.persona = $('#cfg-persona').value.trim();
   const tels = [];
   for (let i = 1; i <= 3; i++){

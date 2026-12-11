@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<!-- saved from url=(0034)https://webantula-22fy.vercel.app/ -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junta Vecinal · Junta Vecinal</title>
+<meta name="description" content="Aplicación comunitaria de la junta de vecinos: botón SOS, reportes de servicios urbanos, directorio de vecinos y mapa del barrio.">
+<style>
+:root{
+  --azul:#155e93; --azul-osc:#0d3a5c; --azul-suave:#e7f1f9;
+  --tinta:#1f2a37; --gris:#5b6b7c; --borde:#d9e3ee;
+  --fondo:#f2f6fb; --card:#ffffff;
+  --rojo:#dc2626; --rojo-osc:#b91c1c; --verde:#16a34a; --ambar:#d97706;
+  --radio:14px;
+  --sombra:0 1px 3px rgba(13,58,92,.08), 0 4px 16px rgba(13,58,92,.07);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--fondo);color:var(--tinta);line-height:1.45}
+button{font-family:inherit}
+a{color:var(--azul)}
+
+/* ---------- Banner de alerta activa ---------- */
+#banner-alerta{position:fixed;top:0;left:0;right:0;z-index:85;display:none;align-items:center;gap:10px;background:linear-gradient(90deg,#b91c1c,#dc2626);color:#fff;padding:10px 14px;font-size:.9rem;box-shadow:0 2px 10px rgba(185,28,28,.4)}
+#banner-alerta .texto{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#banner-alerta button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:9px;padding:5px 10px;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+#banner-alerta button.solido{background:#fff;color:var(--rojo-osc);border-color:#fff}
+body.con-banner #banner-alerta{display:flex}
+body.con-banner header{margin-top:52px}
+
+/* ---------- Cabecera ---------- */
+header{position:sticky;top:0;z-index:70;background:linear-gradient(135deg,#0d3a5c,#155e93);color:#fff;padding:10px 16px 12px;box-shadow:0 2px 10px rgba(13,58,92,.25)}
+.marca{display:flex;align-items:center;gap:10px;max-width:1080px;margin:0 auto}
+.marca .logo{font-size:1.55rem;line-height:1}
+.marca h1{font-size:1.05rem;margin:0;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.estado-conexion{display:flex;align-items:center;gap:6px;font-size:.74rem;opacity:.95;white-space:nowrap}
+.punto{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:none}
+.punto.ok{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.22)}
+.boton-ajustes{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:1.05rem;padding:6px 11px;border-radius:10px;cursor:pointer;flex:none}
+.boton-ajustes:hover{background:rgba(255,255,255,.26)}
+nav.tabs{display:flex;gap:5px;max-width:1080px;margin:9px auto 0;overflow-x:auto}
+nav.tabs button{flex:1;background:rgba(255,255,255,.13);border:none;color:#dbe9f6;padding:8px 14px;border-radius:10px;cursor:pointer;font-size:.88rem;white-space:nowrap;transition:background .15s}
+nav.tabs button:hover{background:rgba(255,255,255,.22)}
+nav.tabs button.activa{background:#fff;color:var(--azul-osc);font-weight:700}
+
+/* ---------- Contenido ---------- */
+main{max-width:1080px;margin:0 auto;padding:18px 16px 48px}
+.vista{display:none}
+.vista.activa{display:block;animation:aparecer .18s ease}
+@keyframes aparecer{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.titulo-vista{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px}
+.titulo-vista h2{margin:0;font-size:clamp(1.15rem,3.5vw,1.45rem);color:var(--azul-osc);flex:1;min-width:0}
+.sub{color:var(--gris);font-size:.86rem;margin:2px 0 14px}
+
+.tarjeta{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);padding:14px 16px;margin-bottom:12px}
+.tarjeta h3{margin:0 0 6px;font-size:1rem;color:var(--azul-osc)}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--azul);color:#fff;border:none;border-radius:11px;padding:10px 16px;font-size:.92rem;font-weight:700;cursor:pointer;transition:filter .15s;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.secundario{background:#e7eef6;color:var(--azul-osc)}
+.btn.peligro{background:var(--rojo)}
+.btn.exito{background:var(--verde)}
+.btn.fantasma{background:transparent;color:var(--azul);border:1.5px solid var(--borde)}
+.btn.mini{padding:6px 11px;font-size:.8rem;border-radius:9px}
+.fila-botones{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+
+/* Etiquetas / badges */
+.etiqueta{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:700;background:#eef2f7;color:var(--gris);white-space:nowrap}
+.etiqueta small{font-weight:600;opacity:.85}
+
+/* Estadísticas e inicio */
+.grilla-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);padding:13px 15px}
+.stat .num{font-size:clamp(1.5rem,5vw,2rem);font-weight:800;color:var(--azul-osc);line-height:1.1}
+.stat .rotulo{font-size:.76rem;color:var(--gris);font-weight:600;margin-top:2px}
+.lista-telefonos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px}
+.tel{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);padding:12px 14px;text-decoration:none;color:var(--tinta)}
+.tel .icono{font-size:1.4rem}
+.tel b{display:block;font-size:.92rem;color:var(--azul-osc)}
+.tel span{font-size:.8rem;color:var(--gris)}
+.aviso-modo{border-radius:var(--radio);padding:12px 15px;font-size:.86rem;margin-bottom:14px;border:1px solid}
+.aviso-modo.demo{background:#fff8ed;border-color:#f5d9a8;color:#7c4a03}
+.aviso-modo.nube{background:#effaf2;border-color:#bfe6cb;color:#14532d}
+
+/* SOS */
+.zona-sos{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);padding:24px 16px;margin-bottom:16px}
+.btn-sos{width:clamp(120px,30vw,160px);height:clamp(120px,30vw,160px);border-radius:50%;border:6px solid #fff;background:radial-gradient(circle at 35% 30%,#f87171,#dc2626 62%,#b91c1c);color:#fff;font-size:clamp(1.4rem,5.5vw,2rem);font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 8px 26px rgba(220,38,38,.42);transition:transform .12s}
+.btn-sos:active{transform:scale(.94)}
+@media(min-width:720px){.btn-sos{animation:pulsar 2.4s infinite}}
+@keyframes pulsar{0%{box-shadow:0 8px 26px rgba(220,38,38,.42)}50%{box-shadow:0 8px 26px rgba(220,38,38,.42),0 0 0 14px rgba(220,38,38,.09)}100%{box-shadow:0 8px 26px rgba(220,38,38,.42)}}
+.zona-sos p{margin:4px 0 0;font-size:.82rem;color:var(--gris);text-align:center;max-width:420px}
+
+/* Listas de tarjetas */
+.lista{display:flex;flex-direction:column;gap:12px}
+.encabezado-alerta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.encabezado-alerta .cuando{margin-left:auto;font-size:.75rem;color:var(--gris);white-space:nowrap}
+.descripcion{margin:4px 0;font-size:.92rem}
+.direccion{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--gris);margin-top:4px;flex-wrap:wrap}
+.direccion .enlace-mapa{background:none;border:none;color:var(--azul);font-weight:700;cursor:pointer;font-size:.8rem;padding:2px 4px;text-decoration:underline}
+.autor{font-size:.75rem;color:#8a99ab;margin-top:8px}
+.acciones-estado{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--borde)}
+.mini-select{font-size:.8rem;padding:6px 8px;border-radius:9px;border:1.5px solid var(--borde);background:#f7fafc;color:var(--tinta);font-weight:600;cursor:pointer;width:auto;max-width:220px}
+.foto-mini{width:100%;max-height:210px;object-fit:cover;border-radius:10px;border:1px solid var(--borde);margin:8px 0 2px;display:block}
+
+/* Filtros */
+.filtros{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.filtro{background:#fff;border:1.5px solid var(--borde);border-radius:999px;padding:6px 13px;font-size:.8rem;font-weight:600;color:var(--gris);cursor:pointer}
+.filtro.activa{background:var(--azul-osc);border-color:var(--azul-osc);color:#fff}
+
+/* Directorio */
+.grilla-vecinos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.vecino .fila-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#155e93,#0d3a5c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;flex:none}
+.vecino h3{margin:0;font-size:.98rem}
+.voluntario-chip{background:#effaf2;color:#166534;border:1px solid #bfe6cb}
+.chip-oficio{background:var(--azul-suave);color:var(--azul-osc)}
+.datos-vecino{font-size:.82rem;color:var(--gris);margin:3px 0}
+
+/* Mapa */
+.contenedor-mapa{position:relative;border-radius:var(--radio);overflow:hidden;border:1px solid var(--borde);box-shadow:var(--sombra);height:clamp(340px,62vh,620px);background:#dfe8f0}
+#mapa{width:100%;height:100%}
+.capa-mapa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#eef3f8;color:var(--gris);font-size:.9rem;padding:20px;text-align:center;z-index:5}
+.capa-mapa[hidden]{display:none}
+.leyenda{position:absolute;left:10px;bottom:10px;z-index:6;background:rgba(255,255,255,.94);border:1px solid var(--borde);border-radius:10px;padding:8px 11px;font-size:.72rem;color:var(--tinta);box-shadow:var(--sombra);max-width:220px}
+.leyenda b{display:block;margin-bottom:4px;color:var(--azul-osc)}
+.leyenda .item{display:flex;align-items:center;gap:6px;margin:2px 0}
+.leyenda .punto-mapa{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* Barra inferior (móvil) */
+.bottom-nav{display:none}
+
+/* Formularios */
+.campo{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.campo label{font-size:.8rem;font-weight:700;color:var(--azul-osc)}
+.campo .opcional{font-weight:500;color:var(--gris)}
+input[type=text],input[type=tel],input[type=email],input[type=url],select,textarea{width:100%;border:1.5px solid var(--borde);border-radius:10px;padding:10px 12px;font-size:.92rem;font-family:inherit;background:#fbfdff;color:var(--tinta)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(21,94,147,.35);border-color:var(--azul)}
+textarea{resize:vertical;min-height:74px}
+.check-linea{display:flex;align-items:center;gap:9px;font-size:.9rem;cursor:pointer}
+.check-linea input{width:18px;height:18px;accent-color:var(--azul)}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#fff;border:1.5px solid var(--borde);border-radius:999px;padding:7px 13px;font-size:.83rem;font-weight:600;color:var(--tinta);cursor:pointer;transition:all .12s}
+.chip.sel{background:var(--azul-osc);border-color:var(--azul-osc);color:#fff}
+.estado-gps{font-size:.78rem;color:var(--gris);background:#eef3f8;border-radius:9px;padding:7px 10px;margin-top:2px}
+.estado-gps.ok{background:#effaf2;color:#166534;font-weight:600}
+
+.preview-foto{position:relative;margin-top:8px}
+.preview-foto img{max-width:100%;max-height:180px;border-radius:10px;border:1px solid var(--borde);display:block}
+.preview-foto button{position:absolute;top:6px;right:6px;background:rgba(13,58,92,.85);color:#fff;border:none;border-radius:8px;padding:4px 9px;font-size:.72rem;cursor:pointer}
+
+/* Modales */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(9,30,48,.55);display:none;align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto}
+.modal.abierta{display:flex}
+.modal-tarjeta{background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(9,30,48,.35);width:min(540px,100%);padding:20px;margin:auto}
+.modal-tarjeta h2{margin:0 0 4px;font-size:1.15rem;color:var(--azul-osc)}
+.modal-sub{font-size:.8rem;color:var(--gris);margin:0 0 14px}
+.cierre-modal{position:absolute;top:12px;right:12px;background:#eef2f7;border:none;border-radius:9px;width:30px;height:30px;font-size:1rem;cursor:pointer;color:var(--gris)}
+.cabecera-modal{position:relative;margin:-20px -20px 14px;padding:16px 20px;background:var(--azul-suave);border-radius:16px 16px 0 0}
+.cabecera-modal h2{margin:0 0 2px;font-size:1.1rem;color:var(--azul-osc)}
+.cabecera-modal p{margin:0;font-size:.78rem;color:var(--gris)}
+.grupo-config{border-top:1px solid var(--borde);padding-top:14px;margin-top:14px}
+.grupo-config h3{margin:0 0 10px;font-size:.92rem;color:var(--azul-osc)}
+.fila-tel{display:grid;grid-template-columns:1.2fr .8fr;gap:8px;margin-bottom:8px}
+.estado-sb{font-size:.8rem;border-radius:9px;padding:8px 11px;background:#eef3f8;color:var(--gris);margin-bottom:10px}
+.estado-sb.ok{background:#effaf2;color:#166534;font-weight:600}
+
+/* Vacío */
+.vacio{text-align:center;color:var(--gris);font-size:.88rem;background:#fff;border:1.5px dashed var(--borde);border-radius:var(--radio);padding:26px 16px}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0d3a5c;color:#fff;padding:11px 18px;border-radius:12px;font-size:.86rem;font-weight:600;box-shadow:0 8px 24px rgba(9,30,48,.35);opacity:0;pointer-events:none;transition:all .25s;z-index:120;max-width:min(92vw,480px);text-align:center}
+#toast.ver{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Barra inferior móvil */
+@media(max-width:719px){
+  nav.tabs{display:none}
+  .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:75;background:#fff;border-top:1px solid var(--borde);padding:5px 3px calc(5px + env(safe-area-inset-bottom));gap:2px}
+  .bottom-nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.6rem;color:var(--gris);cursor:pointer;padding:6px 2px;border-radius:10px;font-weight:600}
+  .bottom-nav button .ico{font-size:1.28rem;line-height:1.15}
+  .bottom-nav button.activa{color:var(--azul);background:var(--azul-suave)}
+  main{padding-bottom:104px}
+  #toast{bottom:92px}
+}
+@media(max-width:360px){ .bottom-nav button{font-size:.56rem} }
+</style>
+</head>
+<body>
+
+<div id="banner-alerta" role="alert">
+  <span class="texto" id="banner-texto"></span>
+  <button data-accion="banner-ver">Ver</button>
+  <button class="solido" data-accion="banner-atender">✓ Atendida</button>
+</div>
+
+<header>
+  <div class="marca">
+    <span class="logo">🏘️</span>
+    <h1 id="nombre-barrio">Nuestro Barrio</h1>
+    <span class="estado-conexion"><span class="punto" id="estado-dot"></span><span id="estado-texto">Demostración</span></span>
+    <button class="boton-ajustes" data-accion="abrir-config" title="Configuración y conexión con Supabase">⚙️</button>
+  </div>
+  <nav class="tabs" aria-label="Secciones">
+    <button data-vista="inicio" class="activa">🏠 Inicio</button>
+    <button data-vista="seguridad" class="">🚨 Seguridad</button>
+    <button data-vista="reportes">📋 Reportes</button>
+    <button data-vista="vecinos">👥 Vecinos</button>
+    <button data-vista="mapa">🗺️ Mapa</button>
+  </nav>
+</header>
+
+<nav class="bottom-nav" aria-label="Secciones">
+  <button data-vista="inicio" class="activa"><span class="ico">🏠</span>Inicio</button>
+  <button data-vista="seguridad" class=""><span class="ico">🚨</span>Seguridad</button>
+  <button data-vista="reportes"><span class="ico">📋</span>Reportes</button>
+  <button data-vista="vecinos"><span class="ico">👥</span>Vecinos</button>
+  <button data-vista="mapa"><span class="ico">🗺️</span>Mapa</button>
+</nav>
+
+<main>
+
+  <!-- ============ INICIO ============ -->
+  <section class="vista activa" id="vista-inicio">
+    <div class="aviso-modo demo" id="aviso-modo"><b>Modo demostración.</b> Estás viendo datos de ejemplo guardados solo en este navegador, para probar la app con calma. Conecta el proyecto de Supabase en ⚙️ para que todo el barrio comparta la misma información (capítulo 07 de la guía).</div>
+    <div class="grilla-stats" id="grilla-stats"><div class="stat"><div class="num">🚨 0</div><div class="rotulo">Alertas activas</div></div><div class="stat"><div class="num">🗓️ 1</div><div class="rotulo">Alertas (7 días)</div></div><div class="stat"><div class="num">🔧 3</div><div class="rotulo">Reportes abiertos</div></div><div class="stat"><div class="num">👥 4</div><div class="rotulo">Vecinos registrados</div></div></div>
+    <div class="tarjeta">
+      <h3>📞 Teléfonos de emergencia</h3>
+      <p class="sub" style="margin-bottom:10px">Toca un número para llamar directo. Ajusta los teléfonos de tu país en ⚙️.</p>
+      <div class="lista-telefonos" id="lista-telefonos"><a class="tel" href="tel:911"><span class="icono">📞</span><span><b>Policía</b><span>911</span></span></a><a class="tel" href="tel:100"><span class="icono">📞</span><span><b>Bomberos</b><span>100</span></span></a><a class="tel" href="tel:107"><span class="icono">📞</span><span><b>SAME</b><span>107</span></span></a></div>
+    </div>
+    <div class="tarjeta">
+      <h3>¿Cómo funciona?</h3>
+      <p style="font-size:.9rem;margin:4px 0">🚨 <b>Seguridad:</b> el botón SOS envía una alerta a todos los vecinos conectados, con descripción, dirección y ubicación GPS.</p>
+      <p style="font-size:.9rem;margin:4px 0">📋 <b>Reportes:</b> luminarias quemadas, basura, baches y más, con foto y estado, listos para exportar y presentar al municipio.</p>
+      <p style="font-size:.9rem;margin:4px 0">👥 <b>Vecinos:</b> el directorio con teléfonos y oficios del barrio, con botones de llamada y WhatsApp.</p>
+      <p style="font-size:.9rem;margin:4px 0">🗺️ <b>Mapa:</b> alertas de los últimos 7 días y reportes con ubicación, sobre un mapa abierto del barrio.</p>
+    </div>
+  </section>
+
+  <!-- ============ SEGURIDAD ============ -->
+  <section class="vista" id="vista-seguridad">
+    <div class="titulo-vista"><h2>🚨 Seguridad ciudadana</h2></div>
+    <div class="zona-sos">
+      <button class="btn-sos" data-accion="abrir-sos">SOS</button>
+      <p>Botón de emergencia: robo en curso, robo reciente, situación sospechosa, accidente o emergencia médica. La alerta aparece al instante en la pantalla de todos los vecinos conectados.</p>
+    </div>
+    <div class="filtros" id="filtros-alertas">
+      <button class="filtro activa" data-filtro-alerta="todas">Todas</button>
+      <button class="filtro" data-filtro-alerta="activa">Activas</button>
+      <button class="filtro" data-filtro-alerta="atendida">Atendidas</button>
+      <button class="filtro" data-filtro-alerta="resuelta">Resueltas</button>
+    </div>
+    <div class="lista" id="lista-alertas"><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#d9770622;color:#d97706">👁️ Situación sospechosa</span><span class="etiqueta" style="background:#d9770622;color:#d97706">Atendida</span><span class="cuando">hace 3 días</span></div><p class="descripcion">Dos personas forcejeando con la reja del pasaje; se acercaron y se retiraron.</p><div class="direccion">📍 Pasaje Copihue 45<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4522" data-lng="-70.6635">Ver en mapa</button></div><div class="autor">Reportada por Carolina Soto</div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#ea580c22;color:#ea580c">🔦 Robo reciente</span><span class="etiqueta" style="background:#16a34a22;color:#16a34a">Resuelta</span><span class="cuando">2 dic 2026</span></div><p class="descripcion">Le quitaron la bicicleta a un joven frente al minimarket.</p><div class="direccion">📍 Av. Los Alerces 1201<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4551" data-lng="-70.6601">Ver en mapa</button></div><div class="autor">Reportada por Jorge Riquelme</div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#7c3aed22;color:#7c3aed">💥 Accidente</span><span class="etiqueta" style="background:#16a34a22;color:#16a34a">Resuelta</span><span class="cuando">29 nov 2026</span></div><p class="descripcion">Colisión menor entre dos autos; sin heridos, llegó la Policía.</p><div class="direccion">📍 Calle Los Aromos con Los Boldos<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4498" data-lng="-70.6568">Ver en mapa</button></div><div class="autor">Reportada por María Fernández</div></article></div>
+  </section>
+
+  <!-- ============ REPORTES ============ -->
+  <section class="vista" id="vista-reportes">
+    <div class="titulo-vista">
+      <h2>📋 Reportes de servicios urbanos</h2>
+      <button class="btn mini secundario" data-accion="exportar-csv">⬇️ Exportar reportes (CSV)</button>
+      <button class="btn mini" data-accion="abrir-reporte">＋ Nuevo reporte</button>
+    </div>
+    <p class="sub">Luminarias, basura, baches, fugas de agua, árboles, grafiti y otros. Con foto, dirección y estado: «recibido», «en proceso», «resuelto» o «rechazado».</p>
+    <div class="filtros" id="filtros-reportes">
+      <button class="filtro activa" data-filtro-reporte="todos">Todos</button>
+      <button class="filtro" data-filtro-reporte="recibido">Recibidos</button>
+      <button class="filtro" data-filtro-reporte="en_proceso">En proceso</button>
+      <button class="filtro" data-filtro-reporte="resuelto">Resueltos</button>
+      <button class="filtro" data-filtro-reporte="rechazado">Rechazados</button>
+    </div>
+    <div class="lista" id="lista-reportes"><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#e7f1f9;color:#0d3a5c">🛣️ Baches</span><span class="etiqueta" style="background:#dc262622;color:#dc2626">Prioridad Alta</span><span class="etiqueta" style="background:#ea580c22;color:#ea580c">Recibido</span><span class="cuando">hace 2 días</span></div><h3 style="margin:6px 0 2px">Bache grande frente al número 340</h3><div class="direccion">📍 Calle Los Boldos 340<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4505" data-lng="-70.6579">Ver en mapa</button></div><div class="autor">Reportado por Pedro Herrera</div><div class="acciones-estado"><span style="font-size:.78rem;color:var(--gris);align-self:center">Estado:</span><select class="mini-select" data-estado-reporte="" data-id="3b3dd24e-339a-403a-ae2b-6a2e7cb6055d" aria-label="Estado del reporte"><option value="recibido" selected="">Recibido</option><option value="en_proceso">En proceso</option><option value="resuelto">Resuelto</option><option value="rechazado">Rechazado</option></select></div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#e7f1f9;color:#0d3a5c">💡 Alumbrado</span><span class="etiqueta" style="background:#dc262622;color:#dc2626">Prioridad Alta</span><span class="etiqueta" style="background:#ea580c22;color:#ea580c">Recibido</span><span class="cuando">hace 4 días</span></div><h3 style="margin:6px 0 2px">Luminaria quemada en pasaje Los Notros</h3><div class="direccion">📍 Pasaje Los Notros 22<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4536" data-lng="-70.6622">Ver en mapa</button></div><div class="autor">Reportado por Carolina Soto</div><div class="acciones-estado"><span style="font-size:.78rem;color:var(--gris);align-self:center">Estado:</span><select class="mini-select" data-estado-reporte="" data-id="e6e45eec-1905-4e2b-841c-0fd370b0ed59" aria-label="Estado del reporte"><option value="recibido" selected="">Recibido</option><option value="en_proceso">En proceso</option><option value="resuelto">Resuelto</option><option value="rechazado">Rechazado</option></select></div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#e7f1f9;color:#0d3a5c">🗑️ Basura</span><span class="etiqueta" style="background:#d9770622;color:#d97706">Prioridad Media</span><span class="etiqueta" style="background:#2563eb22;color:#2563eb">En proceso</span><span class="cuando">hace 6 días</span></div><h3 style="margin:6px 0 2px">Basura acumulada en la esquina de la plaza</h3><div class="direccion">📍 Plaza del barrio, esquina poniente<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4514" data-lng="-70.661">Ver en mapa</button></div><div class="autor">Reportado por María Fernández</div><div class="acciones-estado"><span style="font-size:.78rem;color:var(--gris);align-self:center">Estado:</span><select class="mini-select" data-estado-reporte="" data-id="645854be-ee3d-4918-a64e-1a0ceae6b750" aria-label="Estado del reporte"><option value="recibido">Recibido</option><option value="en_proceso" selected="">En proceso</option><option value="resuelto">Resuelto</option><option value="rechazado">Rechazado</option></select></div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#e7f1f9;color:#0d3a5c">🌳 Árboles</span><span class="etiqueta" style="background:#d9770622;color:#d97706">Prioridad Media</span><span class="etiqueta" style="background:#16a34a22;color:#16a34a">Resuelto</span><span class="cuando">30 nov 2026</span></div><h3 style="margin:6px 0 2px">Rama peligrosa sobre la vereda</h3><div class="direccion">📍 Av. Los Alerces 870<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.456" data-lng="-70.6592">Ver en mapa</button></div><div class="autor">Reportado por Jorge Riquelme</div><div class="acciones-estado"><span style="font-size:.78rem;color:var(--gris);align-self:center">Estado:</span><select class="mini-select" data-estado-reporte="" data-id="132d12a8-0bbf-470d-a246-9161ae8ad846" aria-label="Estado del reporte"><option value="recibido">Recibido</option><option value="en_proceso">En proceso</option><option value="resuelto" selected="">Resuelto</option><option value="rechazado">Rechazado</option></select></div></article></div>
+  </section>
+
+  <!-- ============ VECINOS ============ -->
+  <section class="vista" id="vista-vecinos">
+    <div class="titulo-vista">
+      <h2>👥 Directorio de vecinos</h2>
+      <button class="btn mini" data-accion="abrir-vecino">＋ Registrar vecino</button>
+    </div>
+    <p class="sub">La ficha de contactos del barrio: teléfonos y oficios para emergencias y para organizarse. Regístrate solo con tus datos y decide qué compartir.</p>
+    <div class="grilla-vecinos" id="lista-vecinos"><article class="tarjeta vecino"><div class="fila-top"><span class="avatar">MF</span><h3>María Fernández</h3></div><span class="etiqueta voluntario-chip" style="margin-bottom:6px">🛡️ Voluntario de seguridad</span><div><span class="etiqueta chip-oficio">Coordinadora de la directiva</span></div><div class="datos-vecino">📍 Pasaje Copihue 12</div><div class="fila-botones" style="margin-top:9px"><a class="btn mini" href="tel:+56 9 6123 4501">📞 Llamar</a><a class="btn mini exito" href="https://wa.me/56961234501" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn mini secundario" href="mailto:maria.fernandez@ejemplo.cl">✉️ Correo</a></div></article><article class="tarjeta vecino"><div class="fila-top"><span class="avatar">JR</span><h3>Jorge Riquelme</h3></div><div><span class="etiqueta chip-oficio">Plomero</span></div><div class="datos-vecino">📍 Av. Los Alerces 340</div><div class="fila-botones" style="margin-top:9px"><a class="btn mini" href="tel:+56 9 7234 5602">📞 Llamar</a><a class="btn mini exito" href="https://wa.me/56972345602" target="_blank" rel="noopener">💬 WhatsApp</a></div></article><article class="tarjeta vecino"><div class="fila-top"><span class="avatar">CV</span><h3>Claudia Vásquez</h3></div><div><span class="etiqueta chip-oficio">Electricista</span></div><div class="datos-vecino">📍 Calle Los Boldos 155</div><div class="fila-botones" style="margin-top:9px"><a class="btn mini" href="tel:+56 9 8345 6703">📞 Llamar</a><a class="btn mini exito" href="https://wa.me/56983456703" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn mini secundario" href="mailto:claudia.vasquez@ejemplo.cl">✉️ Correo</a></div></article><article class="tarjeta vecino"><div class="fila-top"><span class="avatar">PH</span><h3>Pedro Herrera</h3></div><span class="etiqueta voluntario-chip" style="margin-bottom:6px">🛡️ Voluntario de seguridad</span><div><span class="etiqueta chip-oficio">Primeros auxilios</span></div><div class="datos-vecino">📍 Pasaje Los Notros 8</div><div class="fila-botones" style="margin-top:9px"><a class="btn mini" href="tel:+56 9 9456 7804">📞 Llamar</a><a class="btn mini exito" href="https://wa.me/56994567804" target="_blank" rel="noopener">💬 WhatsApp</a></div></article></div>
+  </section>
+
+  <!-- ============ MAPA ============ -->
+  <section class="vista" id="vista-mapa">
+    <div class="titulo-vista"><h2>🗺️ Mapa del barrio</h2></div>
+    <p class="sub">Alertas de los últimos 7 días y reportes con ubicación adjunta. Toca un pin para ver el detalle; usa «Ver en mapa» en cualquier tarjeta para volar hasta el punto.</p>
+    <div class="contenedor-mapa">
+      <div id="mapa"></div>
+      <div class="capa-mapa" id="mapa-cargando" hidden="">📡 Cargando el mapa del barrio…<br><small>MapLibre GL + OpenStreetMap (sin clave de API)</small></div>
+      <div class="capa-mapa" id="mapa-error" hidden="">⚠️ No se pudo cargar el mapa.<br><small>Revisa la conexión a internet y abre la pestaña Mapa de nuevo.</small></div>
+      <div class="capa-mapa" id="mapa-vacio" hidden="">🗺️ Aún no hay alertas ni reportes con ubicación.<br><small>Al enviar una alerta, pulsa «Ajustar mi ubicación GPS» para que aparezca aquí.</small></div>
+      <div class="leyenda" id="leyenda"><b>Colores de los pines</b><div class="item"><span class="punto-mapa" style="background:#dc2626"></span>Alerta activa</div><div class="item"><span class="punto-mapa" style="background:#d97706"></span>Alerta atendida</div><div class="item"><span class="punto-mapa" style="background:#ea580c"></span>Reporte recibido</div><div class="item"><span class="punto-mapa" style="background:#2563eb"></span>Reporte en proceso</div><div class="item"><span class="punto-mapa" style="background:#16a34a"></span>Resuelto</div></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ MODAL SOS ============ -->
+<div class="modal" id="modal-sos">
+  <form class="modal-tarjeta" id="form-sos">
+    <div class="cabecera-modal">
+      <button type="button" class="cierre-modal" data-accion="cerrar-modal">✕</button>
+      <h2>🚨 Nueva alerta SOS</h2>
+      <p>Se envía a todos los vecinos conectados. En una emergencia real, llama primero a la Policía (911).</p>
+    </div>
+    <div class="campo">
+      <label>Tipo de alerta</label>
+      <div class="chips" data-grupo="tipo-alerta" data-valor="">
+        <button type="button" class="chip" data-valor="robo_curso">🚨 Robo en curso</button>
+        <button type="button" class="chip" data-valor="robo_reciente">🔦 Robo reciente</button>
+        <button type="button" class="chip" data-valor="sospechoso">👁️ Situación sospechosa</button>
+        <button type="button" class="chip" data-valor="accidente">💥 Accidente</button>
+        <button type="button" class="chip" data-valor="medica">🩺 Emergencia médica</button>
+        <button type="button" class="chip" data-valor="otro">❓ Otro</button>
+      </div>
+    </div>
+    <div class="campo">
+      <label>Descripción <span class="opcional">(qué estás viendo)</span></label>
+      <textarea id="sos-descripcion" placeholder="Ej: dos personas forzando la reja de la casa azul…"></textarea>
+    </div>
+    <div class="campo">
+      <label>Dirección <span class="opcional">(referencia del lugar)</span></label>
+      <input type="text" id="sos-direccion" placeholder="Ej: Av. Los Alerces 1201, esquina norte">
+    </div>
+    <div class="campo">
+      <label>Ubicación GPS <span class="opcional">(recomendado)</span></label>
+      <button type="button" class="btn secundario mini" data-accion="gps-sos">📍 Ajustar mi ubicación GPS</button>
+      <span class="estado-gps" id="sos-gps-estado">Sin ubicación adjunta (opcional)</span>
+    </div>
+    <div class="fila-botones" style="margin-top:16px">
+      <button type="submit" class="btn peligro" style="flex:1">🚨 Enviar alerta</button>
+      <button type="button" class="btn fantasma" data-accion="cerrar-modal">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<!-- ============ MODAL REPORTE ============ -->
+<div class="modal" id="modal-reporte">
+  <form class="modal-tarjeta" id="form-reporte">
+    <div class="cabecera-modal">
+      <button type="button" class="cierre-modal" data-accion="cerrar-modal">✕</button>
+      <h2>📋 Nuevo reporte</h2>
+      <p>El reporte queda con estado «recibido» y la directiva lo gestiona con el municipio.</p>
+    </div>
+    <div class="campo">
+      <label>Categoría</label>
+      <div class="chips" data-grupo="categoria-reporte" data-valor="">
+        <button type="button" class="chip" data-valor="alumbrado">💡 Alumbrado</button>
+        <button type="button" class="chip" data-valor="basura">🗑️ Basura</button>
+        <button type="button" class="chip" data-valor="baches">🛣️ Baches</button>
+        <button type="button" class="chip" data-valor="agua">💧 Fuga de agua</button>
+        <button type="button" class="chip" data-valor="arboles">🌳 Árboles</button>
+        <button type="button" class="chip" data-valor="grafiti">🎨 Grafiti</button>
+        <button type="button" class="chip" data-valor="otro">❓ Otro</button>
+      </div>
+    </div>
+    <div class="campo">
+      <label>Título</label>
+      <input type="text" id="rep-titulo" placeholder="Luminaria quemada en…" required="">
+    </div>
+    <div class="campo">
+      <label>Dirección</label>
+      <input type="text" id="rep-direccion" placeholder="Calle y número o referencia">
+    </div>
+    <div class="campo">
+      <label>Prioridad</label>
+      <select id="rep-prioridad">
+        <option value="baja">Baja</option>
+        <option value="media" selected="">Media</option>
+        <option value="alta">Alta (riesgo para las personas)</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Foto <span class="opcional">(se comprime automáticamente)</span></label>
+      <input type="file" id="rep-foto" accept="image/*">
+      <div class="preview-foto" id="rep-foto-preview" hidden="">
+        <img alt="Vista previa de la foto del reporte">
+        <button type="button" data-accion="quitar-foto">Quitar foto</button>
+      </div>
+    </div>
+    <div class="campo">
+      <label>Ubicación GPS <span class="opcional">(para el mapa del barrio)</span></label>
+      <button type="button" class="btn secundario mini" data-accion="gps-reporte">📍 Ajustar mi ubicación GPS</button>
+      <span class="estado-gps" id="rep-gps-estado">Sin ubicación adjunta (opcional)</span>
+    </div>
+    <div class="fila-botones" style="margin-top:16px">
+      <button type="submit" class="btn" style="flex:1">Enviar reporte</button>
+      <button type="button" class="btn fantasma" data-accion="cerrar-modal">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<!-- ============ MODAL VECINO ============ -->
+<div class="modal" id="modal-vecino">
+  <form class="modal-tarjeta" id="form-vecino">
+    <div class="cabecera-modal">
+      <button type="button" class="cierre-modal" data-accion="cerrar-modal">✕</button>
+      <h2>👥 Registro de vecino</h2>
+      <p>Ingresa solo tus datos, con tu consentimiento. Quien no quiera mostrar el teléfono puede dejarlo vacío y poner solo el correo.</p>
+    </div>
+    <div class="campo">
+      <label>Nombre</label>
+      <input type="text" id="vec-nombre" placeholder="Nombre y apellido" required="">
+    </div>
+    <div class="campo">
+      <label>Dirección</label>
+      <input type="text" id="vec-direccion" placeholder="Calle y número">
+    </div>
+    <div class="campo">
+      <label>Teléfono <span class="opcional">(con código de país, ej: +56 9 1234 5678)</span></label>
+      <input type="tel" id="vec-telefono" placeholder="+56 9 1234 5678">
+    </div>
+    <div class="campo">
+      <label>Correo <span class="opcional">(opcional)</span></label>
+      <input type="email" id="vec-email" placeholder="correo@ejemplo.cl">
+    </div>
+    <div class="campo">
+      <label>Oficio o en qué puede ayudar</label>
+      <input type="text" id="vec-oficio" placeholder="Plomero, electricista, primeros auxilios, poda de árboles…">
+    </div>
+    <div class="campo">
+      <label class="check-linea"><input type="checkbox" id="vec-voluntario"> Soy voluntario/a de seguridad vecinal 🛡️</label>
+    </div>
+    <div class="fila-botones" style="margin-top:16px">
+      <button type="submit" class="btn" style="flex:1">Registrarme</button>
+      <button type="button" class="btn fantasma" data-accion="cerrar-modal">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<!-- ============ MODAL CONFIGURACIÓN ============ -->
+<div class="modal" id="modal-config">
+  <div class="modal-tarjeta" style="position:relative">
+    <div class="cabecera-modal">
+      <button type="button" class="cierre-modal" data-accion="cerrar-modal">✕</button>
+      <h2>⚙️ Configuración</h2>
+      <p>Los ajustes se guardan por navegador. Cada vecino configura la conexión la primera vez que recibe la app.</p>
+    </div>
+    <div class="campo">
+      <label>Nombre del barrio o población</label>
+      <input type="text" id="cfg-barrio">
+    </div>
+    <div class="campo">
+      <label>Tu nombre <span class="opcional">(aparece como autor de tus alertas y reportes)</span></label>
+      <input type="text" id="cfg-persona" placeholder="Nombre y apellido">
+    </div>
+    <div class="campo">
+      <label>Teléfonos de emergencia</label>
+      <div class="fila-tel"><input type="text" id="cfg-tel1-nombre" aria-label="Nombre del primer teléfono"><input type="text" id="cfg-tel1-numero" aria-label="Número del primer teléfono"></div>
+      <div class="fila-tel"><input type="text" id="cfg-tel2-nombre" aria-label="Nombre del segundo teléfono"><input type="text" id="cfg-tel2-numero" aria-label="Número del segundo teléfono"></div>
+      <div class="fila-tel"><input type="text" id="cfg-tel3-nombre" aria-label="Nombre del tercer teléfono"><input type="text" id="cfg-tel3-numero" aria-label="Número del tercer teléfono"></div>
+    </div>
+    <div class="fila-botones" style="margin-bottom:4px">
+      <button class="btn mini" data-accion="guardar-ajustes">💾 Guardar ajustes</button>
+    </div>
+
+    <div class="grupo-config">
+      <h3>☁️ Conexión con Supabase</h3>
+      <p class="modal-sub">Datos públicos del proyecto: en el panel de Supabase entra a <b>Project Settings → API</b> y copia la <b>Project URL</b> y la <b>anon public key</b> (la que empieza con «eyJ…»). Ojo: nunca la <i>service_role</i>.</p>
+      <div class="estado-sb" id="conexion-estado">Modo demostración local: todo se guarda solo en este navegador.</div>
+      <div class="campo"><label>Project URL</label><input type="url" id="sb-url" placeholder="https://abcxylvzzy.supabase.co"></div>
+      <div class="campo"><label>Anon public key</label><input type="text" id="sb-key" placeholder="eyJhbGciOi…"></div>
+      <div class="fila-botones">
+        <button class="btn mini" data-accion="conectar">🔌 Conectar</button>
+        <button class="btn mini secundario" data-accion="usar-demo">Usar modo demostración</button>
+      </div>
+    </div>
+
+    <div class="grupo-config">
+      <h3>🛠️ Herramientas</h3>
+      <div class="fila-botones">
+        <button class="btn mini secundario" data-accion="exportar-csv">⬇️ Exportar reportes (CSV)</button>
+        <button class="btn mini peligro" data-accion="borrar-local">🗑️ Borrar datos locales</button>
+      </div>
+      <p class="modal-sub" style="margin-top:10px">«Borrar datos locales» limpia lo guardado en este navegador: si estás conectado a Supabase, todo vuelve a descargarse del servidor; en modo demostración se recargan los datos de ejemplo.</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   Junta Vecinal · aplicación de archivo único
+   Seguridad (SOS) · Reportes de servicios · Directorio · Mapa
+   Funciona sola en modo demostración y, al conectar un proyecto
+   gratuito de Supabase, comparte los datos en tiempo real.
+   ============================================================ */
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
+
+function hace(fecha){
+  const seg = (Date.now() - new Date(fecha).getTime()) / 1000;
+  if (seg < 90) return 'recién';
+  const min = seg / 60;
+  if (min < 60) return 'hace ' + Math.floor(min) + ' min';
+  const hr = min / 60;
+  if (hr < 24) return 'hace ' + Math.floor(hr) + ' h';
+  const dia = hr / 24;
+  if (dia < 2) return 'ayer';
+  if (dia < 7) return 'hace ' + Math.floor(dia) + ' días';
+  return new Date(fecha).toLocaleDateString('es-CL', { day:'numeric', month:'short', year:'numeric' });
+}
+
+const LS = {
+  leer(k, def){ try { const v = localStorage.getItem('jv_' + k); return v ? JSON.parse(v) : def; } catch(e){ return def; } },
+  guardar(k, v){ try { localStorage.setItem('jv_' + k, JSON.stringify(v)); return true; } catch(e){ return false; } },
+  borrar(k){ try { localStorage.removeItem('jv_' + k); } catch(e){} }
+};
+
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('ver');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('ver'), 3600);
+}
+
+function abrirModal(id){ $(id).classList.add('abierta'); }
+function cerrarModales(){ $$('.modal').forEach(m => m.classList.remove('abierta')); }
+$$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) cerrarModales(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModales(); });
+
+function cargarScript(url){
+  return new Promise((ok, mal) => {
+    const s = document.createElement('script');
+    s.src = url; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar ' + url));
+    document.head.appendChild(s);
+  });
+}
+function cargarCss(url){
+  if ($('link[href="' + url + '"]')) return;
+  const l = document.createElement('link');
+  l.rel = 'stylesheet'; l.href = url;
+  document.head.appendChild(l);
+}
+
+/* ---------- Catálogos ---------- */
+const TIPOS_ALERTA = {
+  robo_curso:    { label:'Robo en curso',        emoji:'🚨', color:'#dc2626' },
+  robo_reciente: { label:'Robo reciente',        emoji:'🔦', color:'#ea580c' },
+  sospechoso:    { label:'Situación sospechosa', emoji:'👁️', color:'#d97706' },
+  accidente:     { label:'Accidente',            emoji:'💥', color:'#7c3aed' },
+  medica:        { label:'Emergencia médica',    emoji:'🩺', color:'#0891b2' },
+  otro:          { label:'Otro',                 emoji:'❓', color:'#64748b' }
+};
+const ESTADOS_ALERTA = {
+  activa:   { label:'Activa',       color:'#dc2626' },
+  atendida: { label:'Atendida',     color:'#d97706' },
+  resuelta: { label:'Resuelta',     color:'#16a34a' },
+  falsa:    { label:'Falsa alarma', color:'#94a3b8' }
+};
+const CATEGORIAS = {
+  alumbrado:{ label:'Alumbrado',    emoji:'💡' },
+  basura:   { label:'Basura',       emoji:'🗑️' },
+  baches:   { label:'Baches',       emoji:'🛣️' },
+  agua:     { label:'Fuga de agua', emoji:'💧' },
+  arboles:  { label:'Árboles',      emoji:'🌳' },
+  grafiti:  { label:'Grafiti',      emoji:'🎨' },
+  otro:     { label:'Otro',         emoji:'❓' }
+};
+const ESTADOS_REPORTE = {
+  recibido:  { label:'Recibido',   color:'#ea580c' },
+  en_proceso:{ label:'En proceso', color:'#2563eb' },
+  resuelto:  { label:'Resuelto',   color:'#16a34a' },
+  rechazado: { label:'Rechazado',  color:'#94a3b8' }
+};
+const PRIORIDADES = {
+  baja:  { label:'Baja',  color:'#64748b' },
+  media: { label:'Media', color:'#d97706' },
+  alta:  { label:'Alta',  color:'#dc2626' }
+};
+
+/* Estilo del mapa (MapLibre GL): teselas raster de OpenStreetMap, sin clave de API.
+   Para cambiar el aspecto del mapa basta editar este objeto. */
+const ESTILO_MAPA = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256, maxzoom: 19,
+      attribution: "© Colaboradores de OpenStreetMap"
+    }
+  },
+  layers: [ { id: "osm", type: "raster", source: "osm" } ]
+};
+
+const URL_MAPLIBRE = 'https://unpkg.com/maplibre-gl@4.7.1/dist/';
+const URL_SUPABASE = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+
+/* ---------- Configuración (por navegador) ---------- */
+let CFG = Object.assign(
+  {
+    barrio: 'Nuestro Barrio',
+    persona: '',
+    telefonos: [
+      { nombre:'Policía',  numero:'911' },
+      { nombre:'Bomberos', numero:'100' },
+      { nombre:'SAME',     numero:'107' }
+    ],
+    sbUrl: '', sbKey: ''
+  },
+  LS.leer('config', {})
+);
+
+function guardarCFG(){
+  LS.guardar('config', CFG);
+  document.title = CFG.barrio + ' · Junta Vecinal';
+  $('#nombre-barrio').textContent = CFG.barrio;
+}
+
+/* ---------- Datos de demostración (ficticios) ---------- */
+function datosDemo(){
+  const dias = n => new Date(Date.now() - n * 864e5).toISOString();
+  return {
+    alertas: [
+      { id: uid(), created_at: dias(2), tipo:'sospechoso', estado:'atendida',
+        descripcion:'Dos personas forcejeando con la reja del pasaje; se acercaron y se retiraron.',
+        direccion:'Pasaje Copihue 45', lat:-33.4522, lng:-70.6635, reportado_por:'Carolina Soto' },
+      { id: uid(), created_at: dias(6), tipo:'robo_reciente', estado:'resuelta',
+        descripcion:'Le quitaron la bicicleta a un joven frente al minimarket.',
+        direccion:'Av. Los Alerces 1201', lat:-33.4551, lng:-70.6601, reportado_por:'Jorge Riquelme' },
+      { id: uid(), created_at: dias(9), tipo:'accidente', estado:'resuelta',
+        descripcion:'Colisión menor entre dos autos; sin heridos, llegó la Policía.',
+        direccion:'Calle Los Aromos con Los Boldos', lat:-33.4498, lng:-70.6568, reportado_por:'María Fernández' }
+    ],
+    reportes: [
+      { id: uid(), created_at: dias(1), categoria:'baches', titulo:'Bache grande frente al número 340',
+        direccion:'Calle Los Boldos 340', prioridad:'alta', estado:'recibido',
+        foto_url:null, lat:-33.4505, lng:-70.6579, reportado_por:'Pedro Herrera' },
+      { id: uid(), created_at: dias(3), categoria:'alumbrado', titulo:'Luminaria quemada en pasaje Los Notros',
+        direccion:'Pasaje Los Notros 22', prioridad:'alta', estado:'recibido',
+        foto_url:null, lat:-33.4536, lng:-70.6622, reportado_por:'Carolina Soto' },
+      { id: uid(), created_at: dias(5), categoria:'basura', titulo:'Basura acumulada en la esquina de la plaza',
+        direccion:'Plaza del barrio, esquina poniente', prioridad:'media', estado:'en_proceso',
+        foto_url:null, lat:-33.4514, lng:-70.6610, reportado_por:'María Fernández' },
+      { id: uid(), created_at: dias(8), categoria:'arboles', titulo:'Rama peligrosa sobre la vereda',
+        direccion:'Av. Los Alerces 870', prioridad:'media', estado:'resuelto',
+        foto_url:null, lat:-33.4560, lng:-70.6592, reportado_por:'Jorge Riquelme' }
+    ],
+    vecinos: [
+      { id: uid(), created_at: dias(20), nombre:'María Fernández', direccion:'Pasaje Copihue 12',
+        telefono:'+56 9 6123 4501', email:'maria.fernandez@ejemplo.cl', oficio:'Coordinadora de la directiva', voluntario:true },
+      { id: uid(), created_at: dias(18), nombre:'Jorge Riquelme', direccion:'Av. Los Alerces 340',
+        telefono:'+56 9 7234 5602', email:'', oficio:'Plomero', voluntario:false },
+      { id: uid(), created_at: dias(15), nombre:'Claudia Vásquez', direccion:'Calle Los Boldos 155',
+        telefono:'+56 9 8345 6703', email:'claudia.vasquez@ejemplo.cl', oficio:'Electricista', voluntario:false },
+      { id: uid(), created_at: dias(10), nombre:'Pedro Herrera', direccion:'Pasaje Los Notros 8',
+        telefono:'+56 9 9456 7804', email:'', oficio:'Primeros auxilios', voluntario:true }
+    ]
+  };
+}
+function asegurarDemo(){
+  if (!LS.leer('alertas')){ const d = datosDemo(); LS.guardar('alertas', d.alertas); LS.guardar('reportes', d.reportes); LS.guardar('vecinos', d.vecinos); }
+}
+
+/* ---------- Estado y capa de datos ---------- */
+const state = {
+  modo:'demo', sb:null, canal:null,
+  alertas:[], reportes:[], vecinos:[],
+  filtroAlerta:'todas', filtroReporte:'todos',
+  gpsSOS:null, gpsReporte:null, fotoTmp:null,
+  mapa:null, marcadores:[], destinoMapa:null
+};
+
+function persistirDemo(clave){
+  if (LS.guardar(clave, state[clave])) return;
+  // Sin espacio: se guarda sin fotos para no perder los datos
+  const copia = state[clave].map(x => Object.assign({}, x, { foto_url:null }));
+  if (LS.guardar(clave, copia)){ state[clave] = copia; toast('Espacio lleno en este navegador: se guardaron los datos sin fotos.'); }
+  else toast('Este navegador no tiene espacio para guardar más datos.');
+}
+
+async function refrescarTodo(){
+  if (state.modo === 'supabase'){
+    const q = t => state.sb.from(t).select('*').order('created_at', { ascending:false }).limit(300);
+    const [a, r, v] = await Promise.all([
+      q('alertas'), q('reportes'),
+      state.sb.from('vecinos').select('*').order('nombre', { ascending:true }).limit(500)
+    ]);
+    const err = a.error || r.error || v.error;
+    if (err) throw err;
+    state.alertas = a.data; state.reportes = r.data; state.vecinos = v.data;
+  } else {
+    asegurarDemo();
+    state.alertas = LS.leer('alertas', []);
+    state.reportes = LS.leer('reportes', []);
+    state.vecinos = LS.leer('vecinos', []);
+  }
+  renderTodo();
+}
+
+async function crearAlerta(d){
+  const rec = {
+    tipo: d.tipo,
+    descripcion: d.descripcion || null,
+    direccion: d.direccion || null,
+    lat: (d.lat ?? null), lng: (d.lng ?? null),
+    estado: 'activa',
+    reportado_por: CFG.persona || 'Vecino'
+  };
+  if (state.modo === 'supabase'){
+    const { data, error } = await state.sb.from('alertas').insert(rec).select().single();
+    if (error) throw error;
+    state.alertas.unshift(data);
+  } else {
+    rec.id = uid(); rec.created_at = new Date().toISOString();
+    state.alertas.unshift(rec);
+    persistirDemo('alertas');
+  }
+  renderTodo();
+  toast('🚨 Alerta enviada a los vecinos conectados.');
+}
+
+async function cambiarEstadoAlerta(id, estado){
+  if (state.modo === 'supabase'){
+    const { error } = await state.sb.from('alertas').update({ estado }).eq('id', id);
+    if (error) throw error;
+  }
+  const a = state.alertas.find(x => x.id === id);
+  if (a) a.estado = estado;
+  if (state.modo !== 'supabase') persistirDemo('alertas');
+  renderTodo();
+  toast('Alerta marcada como «' + ESTADOS_ALERTA[estado].label + '».');
+}
+
+async function crearReporte(d){
+  const rec = {
+    categoria: d.categoria,
+    titulo: d.titulo,
+    direccion: d.direccion || null,
+    foto_url: d.foto_url || null,
+    prioridad: d.prioridad || 'media',
+    estado: 'recibido',
+    lat: (d.lat ?? null), lng: (d.lng ?? null),
+    reportado_por: CFG.persona || 'Vecino'
+  };
+  if (state.modo === 'supabase'){
+    const { data, error } = await state.sb.from('reportes').insert(rec).select().single();
+    if (error) throw error;
+    state.reportes.unshift(data);
+  } else {
+    rec.id = uid(); rec.created_at = new Date().toISOString();
+    state.reportes.unshift(rec);
+    persistirDemo('reportes');
+  }
+  renderTodo();
+  toast('📋 Reporte enviado. La directiva lo revisará.');
+}
+
+async function cambiarEstadoReporte(id, estado){
+  if (state.modo === 'supabase'){
+    const { error } = await state.sb.from('reportes').update({ estado }).eq('id', id);
+    if (error) throw error;
+  }
+  const r = state.reportes.find(x => x.id === id);
+  if (r) r.estado = estado;
+  if (state.modo !== 'supabase') persistirDemo('reportes');
+  renderTodo();
+  toast('Reporte: «' + ESTADOS_REPORTE[estado].label + '».');
+}
+
+async function crearVecino(d){
+  const rec = {
+    nombre: d.nombre,
+    direccion: d.direccion || null,
+    telefono: d.telefono || null,
+    email: d.email || null,
+    oficio: d.oficio || null,
+    voluntario: !!d.voluntario
+  };
+  if (state.modo === 'supabase'){
+    const { data, error } = await state.sb.from('vecinos').insert(rec).select().single();
+    if (error) throw error;
+    state.vecinos.push(data);
+    state.vecinos.sort((x, y) => (x.nombre || '').localeCompare(y.nombre || ''));
+  } else {
+    rec.id = uid(); rec.created_at = new Date().toISOString();
+    state.vecinos.push(rec);
+    persistirDemo('vecinos');
+  }
+  renderTodo();
+  toast('👥 ¡Bienvenido/a al directorio, ' + rec.nombre.split(' ')[0] + '!');
+}
+
+/* ---------- Fotos ---------- */
+function comprimirImagen(file, max, cal){
+  max = max || 1024; cal = cal || 0.72;
+  return new Promise((ok, mal) => {
+    if (!file || !/^image\//.test(file.type)) return mal(new Error('El archivo no es una imagen'));
+    const lector = new FileReader();
+    lector.onerror = () => mal(new Error('No se pudo leer la imagen'));
+    lector.onload = () => {
+      const img = new Image();
+      img.onerror = () => mal(new Error('No se pudo procesar la imagen'));
+      img.onload = () => {
+        const factor = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * factor));
+        c.height = Math.max(1, Math.round(img.height * factor));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        ok(c.toDataURL('image/jpeg', cal));
+      };
+      img.src = lector.result;
+    };
+    lector.readAsDataURL(file);
+  });
+}
+function dataUrlABlob(dataUrl){
+  const b64 = dataUrl.split(',')[1];
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type:'image/jpeg' });
+}
+async function subirFoto(dataUrl){
+  const ruta = 'fotos/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+  const { error } = await state.sb.storage.from('reportes-fotos').upload(ruta, dataUrlABlob(dataUrl), { contentType:'image/jpeg' });
+  if (error) throw error;
+  const { data } = state.sb.storage.from('reportes-fotos').getPublicUrl(ruta);
+  return data.publicUrl;
+}
+
+/* ---------- GPS ---------- */
+function tomarGPS(){
+  return new Promise((ok, mal) => {
+    if (!navigator.geolocation) return mal(new Error('Este navegador no permite obtener la ubicación'));
+    navigator.geolocation.getCurrentPosition(
+      p => ok({ lat: p.coords.latitude, lng: p.coords.longitude, precision: Math.round(p.coords.accuracy) }),
+      () => mal(new Error('No se pudo obtener la ubicación (revisa el permiso de ubicación)')),
+      { enableHighAccuracy:true, timeout:12000, maximumAge:30000 }
+    );
+  });
+}
+async function pedirGPS(estadoSpan, alTener){
+  const span = $(estadoSpan);
+  span.textContent = 'Buscando tu ubicación…'; span.classList.remove('ok');
+  try {
+    const pos = await tomarGPS();
+    span.textContent = '📍 Ubicación GPS adjunta (±' + pos.precision + ' m)';
+    span.classList.add('ok');
+    alTener(pos);
+  } catch(e){
+    span.textContent = 'Sin ubicación: ' + e.message + '. Puedes escribir la dirección a mano.';
+    span.classList.remove('ok');
+  }
+}
+/* ---------- Renderizado ---------- */
+function renderConexion(){
+  const okSb = state.modo === 'supabase';
+  $('#estado-dot').classList.toggle('ok', okSb);
+  $('#estado-texto').textContent = okSb ? 'Conectado a Supabase' : 'Demostración';
+  const est = $('#conexion-estado');
+  if (okSb){ est.textContent = '✅ Conectado a Supabase: los datos viven en el proyecto y se comparten en tiempo real.'; est.classList.add('ok'); }
+  else { est.textContent = 'Modo demostración local: todo se guarda solo en este navegador.'; est.classList.remove('ok'); }
+}
+
+function renderBanner(){
+  const activas = state.alertas
+    .filter(a => a.estado === 'activa')
+    .sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
+  const primera = activas[0];
+  document.body.classList.toggle('con-banner', !!primera);
+  if (!primera) return;
+  const t = TIPOS_ALERTA[primera.tipo] || TIPOS_ALERTA.otro;
+  const extra = activas.length > 1 ? ' (+' + (activas.length - 1) + ' más)' : '';
+  $('#banner-texto').textContent = '🚨 ALERTA ACTIVA · ' + t.label + (primera.direccion ? ' · ' + primera.direccion : '') + extra;
+  $('#banner-alerta').dataset.id = primera.id;
+}
+
+function renderInicio(){
+  const semana = Date.now() - 7 * 864e5;
+  const activas = state.alertas.filter(a => a.estado === 'activa').length;
+  const ultimas = state.alertas.filter(a => new Date(a.created_at).getTime() >= semana).length;
+  const abiertos = state.reportes.filter(r => r.estado === 'recibido' || r.estado === 'en_proceso').length;
+  $('#grilla-stats').innerHTML = [
+    ['🚨', 'Alertas activas', activas],
+    ['🗓️', 'Alertas (7 días)', ultimas],
+    ['🔧', 'Reportes abiertos', abiertos],
+    ['👥', 'Vecinos registrados', state.vecinos.length]
+  ].map(x => '<div class="stat"><div class="num">' + x[0] + ' ' + x[2] + '</div><div class="rotulo">' + x[1] + '</div></div>').join('');
+  $('#lista-telefonos').innerHTML = CFG.telefonos.map(t => {
+    const num = String(t.numero || '').trim();
+    return '<a class="tel" href="tel:' + esc(num) + '"><span class="icono">📞</span><span><b>' + esc(t.nombre || 'Emergencia') + '</b><span>' + esc(num) + '</span></span></a>';
+  }).join('');
+  const aviso = $('#aviso-modo');
+  if (state.modo === 'supabase'){
+    aviso.className = 'aviso-modo nube';
+    aviso.innerHTML = '<b>Conectado a Supabase ☁️.</b> Los datos del barrio se comparten en tiempo real: las alertas nuevas aparecen «solas» en la pantalla de todos los vecinos conectados.';
+  } else {
+    aviso.className = 'aviso-modo demo';
+    aviso.innerHTML = '<b>Modo demostración.</b> Estás viendo datos de ejemplo guardados solo en este navegador, para probar la app con calma. Conecta el proyecto de Supabase en ⚙️ para que todo el barrio comparta la misma información (capítulo 07 de la guía).';
+  }
+}
+
+function renderAlertas(){
+  const cont = $('#lista-alertas');
+  let lista = state.alertas.slice();
+  if (state.filtroAlerta !== 'todas') lista = lista.filter(a => a.estado === state.filtroAlerta);
+  if (!lista.length){
+    cont.innerHTML = '<div class="vacio">' + (state.filtroAlerta === 'todas'
+      ? 'No hay alertas todavía. ' + (state.modo === 'demo' ? 'Prueba el botón SOS: en modo demostración todo se guarda solo en tu navegador.' : 'Cuando un vecino envíe una alerta, aparecerá al instante aquí.')
+      : 'No hay alertas con este estado.') + '</div>';
+    return;
+  }
+  cont.innerHTML = lista.map(a => {
+    const t = TIPOS_ALERTA[a.tipo] || TIPOS_ALERTA.otro;
+    const e = ESTADOS_ALERTA[a.estado] || { label: a.estado || '—', color: '#64748b' };
+    const conPos = (a.lat != null && a.lng != null);
+    const mapaBtn = conPos ? '<button class="enlace-mapa" data-accion="ver-mapa" data-lat="' + a.lat + '" data-lng="' + a.lng + '">Ver en mapa</button>' : '';
+    const acciones = a.estado === 'activa'
+      ? '<div class="acciones-estado">'
+        + '<button class="btn mini exito" data-accion="alerta-atendida" data-id="' + a.id + '">✓ Atendida</button>'
+        + '<button class="btn mini" data-accion="alerta-resuelta" data-id="' + a.id + '">✔ Resuelta</button>'
+        + '<button class="btn mini secundario" data-accion="alerta-falsa" data-id="' + a.id + '">Falsa alarma</button></div>'
+      : '';
+    return '<article class="tarjeta">'
+      + '<div class="encabezado-alerta">'
+      + '<span class="etiqueta" style="background:' + t.color + '22;color:' + t.color + '">' + t.emoji + ' ' + esc(t.label) + '</span>'
+      + '<span class="etiqueta" style="background:' + e.color + '22;color:' + e.color + '">' + esc(e.label) + '</span>'
+      + '<span class="cuando">' + esc(hace(a.created_at)) + '</span></div>'
+      + (a.descripcion ? '<p class="descripcion">' + esc(a.descripcion) + '</p>' : '')
+      + '<div class="direccion">📍 ' + (a.direccion ? esc(a.direccion) : 'Sin dirección') + mapaBtn + '</div>'
+      + '<div class="autor">Reportada por ' + esc(a.reportado_por || 'un vecino') + '</div>'
+      + acciones + '</article>';
+  }).join('');
+}
+
+function renderReportes(){
+  const cont = $('#lista-reportes');
+  let lista = state.reportes.slice();
+  if (state.filtroReporte !== 'todos') lista = lista.filter(r => r.estado === state.filtroReporte);
+  if (!lista.length){
+    cont.innerHTML = '<div class="vacio">' + (state.filtroReporte === 'todos'
+      ? 'Aún no hay reportes. Usa «＋ Nuevo reporte» para avisar de una luminaria quemada, basura acumulada, baches u otro problema del barrio.'
+      : 'No hay reportes con este estado.') + '</div>';
+    return;
+  }
+  cont.innerHTML = lista.map(r => {
+    const c = CATEGORIAS[r.categoria] || CATEGORIAS.otro;
+    const e = ESTADOS_REPORTE[r.estado] || { label: r.estado || '—', color: '#64748b' };
+    const p = PRIORIDADES[r.prioridad] || { label: '—', color: '#64748b' };
+    const conPos = (r.lat != null && r.lng != null);
+    const mapaBtn = conPos ? '<button class="enlace-mapa" data-accion="ver-mapa" data-lat="' + r.lat + '" data-lng="' + r.lng + '">Ver en mapa</button>' : '';
+    const opciones = Object.keys(ESTADOS_REPORTE).map(k =>
+      '<option value="' + k + '"' + (k === r.estado ? ' selected' : '') + '>' + ESTADOS_REPORTE[k].label + '</option>').join('');
+    const foto = r.foto_url ? '<img class="foto-mini" src="' + esc(r.foto_url) + '" alt="Foto del reporte" loading="lazy">' : '';
+    return '<article class="tarjeta">'
+      + '<div class="encabezado-alerta">'
+      + '<span class="etiqueta" style="background:#e7f1f9;color:#0d3a5c">' + c.emoji + ' ' + esc(c.label) + '</span>'
+      + '<span class="etiqueta" style="background:' + p.color + '22;color:' + p.color + '">Prioridad ' + esc(p.label) + '</span>'
+      + '<span class="etiqueta" style="background:' + e.color + '22;color:' + e.color + '">' + esc(e.label) + '</span>'
+      + '<span class="cuando">' + esc(hace(r.created_at)) + '</span></div>'
+      + '<h3 style="margin:6px 0 2px">' + esc(r.titulo) + '</h3>'
+      + foto
+      + '<div class="direccion">📍 ' + (r.direccion ? esc(r.direccion) : 'Sin dirección') + mapaBtn + '</div>'
+      + '<div class="autor">Reportado por ' + esc(r.reportado_por || 'un vecino') + '</div>'
+      + '<div class="acciones-estado"><span style="font-size:.78rem;color:var(--gris);align-self:center">Estado:</span>'
+      + '<select class="mini-select" data-estado-reporte data-id="' + r.id + '" aria-label="Estado del reporte">' + opciones + '</select></div>'
+      + '</article>';
+  }).join('');
+}
+
+function renderVecinos(){
+  const cont = $('#lista-vecinos');
+  if (!state.vecinos.length){
+    cont.innerHTML = '<div class="vacio" style="grid-column:1/-1">El directorio está vacío. ' + (state.modo === 'demo'
+      ? 'Los datos de ejemplo aparecen al recargar.'
+      : 'Usa «＋ Registrar vecino» para crear la primera ficha.') + '</div>';
+    return;
+  }
+  cont.innerHTML = state.vecinos.map(v => {
+    const iniciales = String(v.nombre || '?').trim().split(/\s+/).slice(0, 2).map(p => (p[0] || '')).join('').toUpperCase() || '?';
+    const tel = String(v.telefono || '').trim();
+    const wa = tel ? tel.replace(/\D/g, '') : '';
+    const botones = [];
+    if (tel) botones.push('<a class="btn mini" href="tel:' + esc(tel) + '">📞 Llamar</a>');
+    if (wa) botones.push('<a class="btn mini exito" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">💬 WhatsApp</a>');
+    if (v.email) botones.push('<a class="btn mini secundario" href="mailto:' + esc(v.email) + '">✉️ Correo</a>');
+    return '<article class="tarjeta vecino">'
+      + '<div class="fila-top"><span class="avatar">' + esc(iniciales) + '</span>'
+      + '<h3>' + esc(v.nombre || 'Sin nombre') + '</h3></div>'
+      + (v.voluntario ? '<span class="etiqueta voluntario-chip" style="margin-bottom:6px">🛡️ Voluntario de seguridad</span>' : '')
+      + (v.oficio ? '<div><span class="etiqueta chip-oficio">' + esc(v.oficio) + '</span></div>' : '')
+      + (v.direccion ? '<div class="datos-vecino">📍 ' + esc(v.direccion) + '</div>' : '')
+      + '<div class="fila-botones" style="margin-top:9px">' + botones.join('') + '</div>'
+      + '</article>';
+  }).join('');
+}
+
+function renderTodo(){
+  renderConexion(); renderBanner(); renderInicio();
+  renderAlertas(); renderReportes(); renderVecinos();
+  if (state.mapa) pintarPines();
+}
+
+/* ---------- Mapa (MapLibre GL) ---------- */
+function renderLeyenda(){
+  $('#leyenda').innerHTML = '<b>Colores de los pines</b>'
+    + '<div class="item"><span class="punto-mapa" style="background:#dc2626"></span>Alerta activa</div>'
+    + '<div class="item"><span class="punto-mapa" style="background:#d97706"></span>Alerta atendida</div>'
+    + '<div class="item"><span class="punto-mapa" style="background:#ea580c"></span>Reporte recibido</div>'
+    + '<div class="item"><span class="punto-mapa" style="background:#2563eb"></span>Reporte en proceso</div>'
+    + '<div class="item"><span class="punto-mapa" style="background:#16a34a"></span>Resuelto</div>';
+}
+
+function pintarPines(){
+  if (!state.mapa) return;
+  state.marcadores.forEach(m => m.remove());
+  state.marcadores = [];
+  const semana = Date.now() - 7 * 864e5;
+  const items = [];
+  state.alertas.forEach(a => {
+    if (a.lat == null || a.lng == null) return;
+    if (new Date(a.created_at).getTime() < semana) return;
+    const t = TIPOS_ALERTA[a.tipo] || TIPOS_ALERTA.otro;
+    const e = ESTADOS_ALERTA[a.estado] || { label: '—' };
+    items.push({
+      pos: [a.lng, a.lat],
+      color: (ESTADOS_ALERTA[a.estado] || ESTADOS_ALERTA.activa).color,
+      html: '<b>' + t.emoji + ' ' + esc(t.label) + '</b><br>'
+        + (a.descripcion ? esc(a.descripcion) + '<br>' : '')
+        + '📍 ' + (a.direccion ? esc(a.direccion) : 'sin dirección') + '<br>'
+        + '<small>' + esc(hace(a.created_at)) + ' · ' + esc(e.label) + '</small>'
+    });
+  });
+  state.reportes.forEach(r => {
+    if (r.lat == null || r.lng == null) return;
+    const c = CATEGORIAS[r.categoria] || CATEGORIAS.otro;
+    const e = ESTADOS_REPORTE[r.estado] || { label: '—' };
+    items.push({
+      pos: [r.lng, r.lat],
+      color: (ESTADOS_REPORTE[r.estado] || ESTADOS_REPORTE.recibido).color,
+      html: '<b>' + c.emoji + ' ' + esc(r.titulo) + '</b><br>'
+        + '📍 ' + (r.direccion ? esc(r.direccion) : 'sin dirección') + '<br>'
+        + '<small>' + esc(e.label) + ' · ' + esc(hace(r.created_at)) + '</small>'
+    });
+  });
+  items.forEach(it => {
+    const m = new maplibregl.Marker({ color: it.color })
+      .setLngLat(it.pos)
+      .setPopup(new maplibregl.Popup({ offset: 22 }).setHTML(it.html))
+      .addTo(state.mapa);
+    state.marcadores.push(m);
+  });
+  $('#mapa-vacio').hidden = items.length > 0;
+}
+
+async function abrirMapa(){
+  if (!state.mapa){
+    if (!window.maplibregl){
+      $('#mapa-cargando').hidden = false; $('#mapa-error').hidden = true;
+      try {
+        cargarCss(URL_MAPLIBRE + 'maplibre-gl.css');
+        await cargarScript(URL_MAPLIBRE + 'maplibre-gl.js');
+      } catch(e){
+        $('#mapa-cargando').hidden = true; $('#mapa-error').hidden = false; return;
+      }
+    }
+    try {
+      state.mapa = new maplibregl.Map({ container:'mapa', style: ESTILO_MAPA, center: [-70.66, -33.45], zoom: 12 });
+      state.mapa.addControl(new maplibregl.NavigationControl(), 'top-right');
+      state.mapa.addControl(new maplibregl.GeolocateControl({ positionOptions:{ enableHighAccuracy:true }, trackUserLocation:true }), 'top-right');
+    } catch(e){
+      $('#mapa-cargando').hidden = true; $('#mapa-error').hidden = false; return;
+    }
+    $('#mapa-cargando').hidden = true;
+  }
+  pintarPines();
+  if (state.destinoMapa){
+    const d = state.destinoMapa; state.destinoMapa = null;
+    state.mapa.flyTo({ center: d, zoom: 17 });
+  }
+}
+
+function verEnMapa(lat, lng){
+  lat = parseFloat(lat); lng = parseFloat(lng);
+  if (!isFinite(lat) || !isFinite(lng)){ toast('Ese elemento no tiene ubicación GPS adjunta.'); return; }
+  state.destinoMapa = [lng, lat];
+  activarVista('mapa');
+}
+
+/* ---------- Navegación ---------- */
+function activarVista(nombre){
+  $$('.vista').forEach(v => v.classList.toggle('activa', v.id === 'vista-' + nombre));
+  $$('nav.tabs button, .bottom-nav button').forEach(b => b.classList.toggle('activa', b.dataset.vista === nombre));
+  window.scrollTo({ top: 0 });
+  if (nombre === 'mapa') abrirMapa();
+}
+$$('nav.tabs button, .bottom-nav button').forEach(b =>
+  b.addEventListener('click', () => activarVista(b.dataset.vista))
+);
+
+$('#filtros-alertas').addEventListener('click', e => {
+  const f = e.target.closest('.filtro'); if (!f) return;
+  state.filtroAlerta = f.dataset.filtroAlerta;
+  $$('#filtros-alertas .filtro').forEach(x => x.classList.toggle('activa', x === f));
+  renderAlertas();
+});
+$('#filtros-reportes').addEventListener('click', e => {
+  const f = e.target.closest('.filtro'); if (!f) return;
+  state.filtroReporte = f.dataset.filtroReporte;
+  $$('#filtros-reportes .filtro').forEach(x => x.classList.toggle('activa', x === f));
+  renderReportes();
+});
+
+/* ---------- Formularios ---------- */
+$$('.chips').forEach(g => {
+  g.addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    g.querySelectorAll('.chip').forEach(x => x.classList.remove('sel'));
+    c.classList.add('sel');
+    g.dataset.valor = c.dataset.valor;
+  });
+});
+function limpiarChips(modal){
+  modal.querySelectorAll('.chip.sel').forEach(x => x.classList.remove('sel'));
+  modal.querySelectorAll('.chips').forEach(g => { g.dataset.valor = ''; });
+}
+
+$('#form-sos').addEventListener('submit', async e => {
+  e.preventDefault();
+  const tipo = $('#modal-sos .chips[data-grupo="tipo-alerta"]').dataset.valor;
+  if (!tipo){ toast('Elige el tipo de alerta.'); return; }
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    await crearAlerta({
+      tipo,
+      descripcion: $('#sos-descripcion').value.trim(),
+      direccion: $('#sos-direccion').value.trim(),
+      lat: state.gpsSOS ? state.gpsSOS.lat : null,
+      lng: state.gpsSOS ? state.gpsSOS.lng : null
+    });
+    limpiarFormularioSOS();
+    cerrarModales();
+    activarVista('seguridad');
+  } catch(err){ toast('No se pudo enviar la alerta: ' + err.message); }
+  finally { btn.disabled = false; }
+});
+function limpiarFormularioSOS(){
+  $('#form-sos').reset();
+  limpiarChips($('#modal-sos'));
+  state.gpsSOS = null;
+  const s = $('#sos-gps-estado');
+  s.textContent = 'Sin ubicación adjunta (opcional)'; s.classList.remove('ok');
+}
+
+$('#rep-foto').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    const dUrl = await comprimirImagen(f, 1024, 0.72);
+    state.fotoTmp = dUrl;
+    $('#rep-foto-preview img').src = dUrl;
+    $('#rep-foto-preview').hidden = false;
+  } catch(err){ toast('No se pudo procesar la foto: ' + err.message); }
+});
+
+$('#form-reporte').addEventListener('submit', async e => {
+  e.preventDefault();
+  const categoria = $('#modal-reporte .chips[data-grupo="categoria-reporte"]').dataset.valor;
+  if (!categoria){ toast('Elige una categoría.'); return; }
+  const titulo = $('#rep-titulo').value.trim();
+  if (!titulo){ toast('Escribe un título para el reporte.'); return; }
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    let foto_url = null;
+    if (state.fotoTmp){
+      if (state.modo === 'supabase'){
+        try { foto_url = await subirFoto(state.fotoTmp); }
+        catch(err){ toast('La foto no pudo subirse; el reporte se guarda sin foto.'); }
+      } else {
+        foto_url = state.fotoTmp;
+      }
+    }
+    await crearReporte({
+      categoria, titulo,
+      direccion: $('#rep-direccion').value.trim(),
+      prioridad: $('#rep-prioridad').value,
+      foto_url,
+      lat: state.gpsReporte ? state.gpsReporte.lat : null,
+      lng: state.gpsReporte ? state.gpsReporte.lng : null
+    });
+    limpiarFormularioReporte();
+    cerrarModales();
+    activarVista('reportes');
+  } catch(err){ toast('No se pudo enviar el reporte: ' + err.message); }
+  finally { btn.disabled = false; }
+});
+function limpiarFormularioReporte(){
+  $('#form-reporte').reset();
+  limpiarChips($('#modal-reporte'));
+  state.fotoTmp = null; state.gpsReporte = null;
+  $('#rep-foto-preview').hidden = true;
+  const s = $('#rep-gps-estado');
+  s.textContent = 'Sin ubicación adjunta (opcional)'; s.classList.remove('ok');
+}
+
+$('#form-vecino').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nombre = $('#vec-nombre').value.trim();
+  if (!nombre){ toast('Escribe tu nombre.'); return; }
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    await crearVecino({
+      nombre,
+      direccion: $('#vec-direccion').value.trim(),
+      telefono: $('#vec-telefono').value.trim(),
+      email: $('#vec-email').value.trim(),
+      oficio: $('#vec-oficio').value.trim(),
+      voluntario: $('#vec-voluntario').checked
+    });
+    $('#form-vecino').reset();
+    cerrarModales();
+    activarVista('vecinos');
+  } catch(err){ toast('No se pudo registrar: ' + err.message); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- Configuración ---------- */
+function llenarConfigForm(){
+  $('#cfg-barrio').value = CFG.barrio || '';
+  $('#cfg-persona').value = CFG.persona || '';
+  CFG.telefonos.forEach((t, i) => {
+    if (i < 3){
+      $('#cfg-tel' + (i + 1) + '-nombre').value = t.nombre || '';
+      $('#cfg-tel' + (i + 1) + '-numero').value = t.numero || '';
+    }
+  });
+  $('#sb-url').value = CFG.sbUrl || '';
+  $('#sb-key').value = CFG.sbKey || '';
+  renderConexion();
+}
+function guardarAjustes(){
+  CFG.barrio = $('#cfg-barrio').value.trim() || 'Nuestro Barrio';
+  CFG.persona = $('#cfg-persona').value.trim();
+  const tels = [];
+  for (let i = 1; i <= 3; i++){
+    const n = $('#cfg-tel' + i + '-nombre').value.trim();
+    const nu = $('#cfg-tel' + i + '-numero').value.trim();
+    if (n || nu) tels.push({ nombre: n || 'Emergencia', numero: nu });
+  }
+  if (tels.length) CFG.telefonos = tels;
+  guardarCFG();
+  renderInicio();
+  toast('💾 Ajustes guardados en este navegador.');
+}
+
+async function conectarSupabase(url, key, silencioso){
+  url = String(url || '').trim(); key = String(key || '').trim();
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co/i.test(url)) throw new Error('La URL del proyecto debe ser como https://xxxxx.supabase.co');
+  if (!key.startsWith('eyJ')) throw new Error('La clave debe ser la anon public key (empieza con «eyJ…»); nunca la service_role.');
+  if (!window.supabase) await cargarScript(URL_SUPABASE);
+  const cliente = window.supabase.createClient(url, key, { auth: { persistSession: false } });
+  let respuesta;
+  try { respuesta = await cliente.from('alertas').select('id').limit(1); }
+  catch(e){ throw new Error('No hay internet o la URL del proyecto está incompleta («Failed to fetch»).'); }
+  const { error } = respuesta;
+  if (error){
+    if (/does not exist|relation|schema/i.test(error.message))
+      throw new Error('El proyecto responde, pero faltan las tablas. Abre el SQL Editor de Supabase y ejecuta el script schema-supabase.sql (capítulo 06 de la guía).');
+    throw new Error(error.message);
+  }
+  state.sb = cliente; state.modo = 'supabase';
+  CFG.sbUrl = url; CFG.sbKey = key;
+  guardarCFG();
+  suscribirTiempoReal();
+  renderConexion();
+  await refrescarTodo();
+  if (!silencioso) toast('✅ Conectado a Supabase: los datos del barrio ya están en la nube.');
+}
+
+async function accionConectar(){
+  const est = $('#conexion-estado');
+  try {
+    est.textContent = 'Probando conexión…'; est.classList.remove('ok');
+    await conectarSupabase($('#sb-url').value, $('#sb-key').value, false);
+  } catch(e){
+    est.textContent = '⚠️ ' + e.message;
+    est.classList.remove('ok');
+    toast('No se pudo conectar: ' + e.message);
+  }
+}
+
+function suscribirTiempoReal(){
+  if (!state.sb) return;
+  if (state.canal){ try { state.sb.removeChannel(state.canal); } catch(e){} }
+  state.canal = state.sb.channel('jv-alertas')
+    .on('postgres_changes', { event:'INSERT', schema:'public', table:'alertas' }, p => {
+      if (p.new && !state.alertas.some(a => a.id === p.new.id)){
+        state.alertas.unshift(p.new);
+        renderTodo();
+        toast('🚨 Nueva alerta en el barrio');
+      }
+    })
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'alertas' }, p => {
+      if (p.new){
+        const i = state.alertas.findIndex(a => a.id === p.new.id);
+        if (i >= 0) state.alertas[i] = p.new; else state.alertas.unshift(p.new);
+        renderTodo();
+      }
+    })
+    .subscribe();
+}
+
+function usarDemo(){
+  state.modo = 'demo';
+  if (state.canal && state.sb){ try { state.sb.removeChannel(state.canal); } catch(e){} }
+  state.canal = null; state.sb = null;
+  renderConexion();
+  refrescarTodo().catch(() => {});
+  toast('Ahora estás en modo demostración.');
+}
+
+async function borrarLocal(){
+  if (!confirm('¿Borrar los datos guardados en este navegador? Conectado a Supabase, todo vuelve a descargarse del servidor; en modo demostración se recargan los datos de ejemplo.')) return;
+  LS.borrar('alertas'); LS.borrar('reportes'); LS.borrar('vecinos');
+  try { await refrescarTodo(); toast('Datos locales borrados.'); }
+  catch(e){ toast('No se pudo recargar: ' + e.message); }
+}
+
+/* ---------- Exportar CSV ---------- */
+function exportarCSV(){
+  if (!state.reportes.length){ toast('Aún no hay reportes para exportar.'); return; }
+  const filas = [['Fecha','Categoría','Título','Dirección','Prioridad','Estado','Reportado por','Foto']];
+  state.reportes.forEach(r => {
+    filas.push([
+      new Date(r.created_at).toLocaleString('es-CL'),
+      CATEGORIAS[r.categoria] ? CATEGORIAS[r.categoria].label : (r.categoria || ''),
+      r.titulo || '',
+      r.direccion || '',
+      PRIORIDADES[r.prioridad] ? PRIORIDADES[r.prioridad].label : (r.prioridad || ''),
+      ESTADOS_REPORTE[r.estado] ? ESTADOS_REPORTE[r.estado].label : (r.estado || ''),
+      r.reportado_por || '',
+      r.foto_url || ''
+    ]);
+  });
+  const csv = '\ufeff' + filas.map(f => f.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'reportes-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('⬇️ Reportes exportados: fecha, calle y evidencia, listos para el municipio.');
+}
+
+/* ---------- Acciones centralizadas ---------- */
+async function cambiarEstadoAlertaSeguro(id, estado){
+  try { await cambiarEstadoAlerta(id, estado); }
+  catch(e){ toast('No se pudo actualizar la alerta: ' + e.message); }
+}
+async function cambiarEstadoReporteSeguro(id, estado){
+  try { await cambiarEstadoReporte(id, estado); }
+  catch(e){ toast('No se pudo actualizar el reporte: ' + e.message); }
+}
+
+const ACCIONES = {
+  'abrir-sos':      () => abrirModal('#modal-sos'),
+  'abrir-reporte':  () => abrirModal('#modal-reporte'),
+  'abrir-vecino':   () => abrirModal('#modal-vecino'),
+  'abrir-config':   () => { llenarConfigForm(); abrirModal('#modal-config'); },
+  'cerrar-modal':   () => cerrarModales(),
+  'gps-sos':        () => pedirGPS('#sos-gps-estado', p => { state.gpsSOS = p; }),
+  'gps-reporte':    () => pedirGPS('#rep-gps-estado', p => { state.gpsReporte = p; }),
+  'quitar-foto':    () => { state.fotoTmp = null; $('#rep-foto').value = ''; $('#rep-foto-preview').hidden = true; },
+  'guardar-ajustes': guardarAjustes,
+  'conectar':       () => accionConectar(),
+  'usar-demo':      () => usarDemo(),
+  'borrar-local':   () => borrarLocal(),
+  'exportar-csv':   () => exportarCSV(),
+  'alerta-atendida': id => cambiarEstadoAlertaSeguro(id, 'atendida'),
+  'alerta-resuelta': id => cambiarEstadoAlertaSeguro(id, 'resuelta'),
+  'alerta-falsa':    id => cambiarEstadoAlertaSeguro(id, 'falsa'),
+  'ver-mapa': (id, b) => verEnMapa(b.dataset.lat, b.dataset.lng),
+  'banner-ver':      () => activarVista('seguridad'),
+  'banner-atender':  () => { const id = $('#banner-alerta').dataset.id; if (id) cambiarEstadoAlertaSeguro(id, 'atendida'); }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-accion]');
+  if (!b) return;
+  const acc = b.dataset.accion;
+  if (ACCIONES[acc]) ACCIONES[acc](b.dataset.id, b);
+});
+document.addEventListener('change', e => {
+  const sel = e.target.closest('[data-estado-reporte]');
+  if (sel) cambiarEstadoReporteSeguro(sel.dataset.id, sel.value);
+});
+
+/* ---------- Actualización automática cada minuto ---------- */
+setInterval(() => {
+  if (state.modo === 'supabase' && state.sb) refrescarTodo().catch(() => {});
+}, 60000);
+
+/* ---------- Inicio ---------- */
+function init(){
+  guardarCFG();
+  renderLeyenda();
+  renderConexion(); renderBanner(); renderInicio();
+  if (CFG.sbUrl && CFG.sbKey){
+    conectarSupabase(CFG.sbUrl, CFG.sbKey, true).catch(() => {
+      state.modo = 'demo'; state.sb = null; state.canal = null;
+      renderConexion();
+      toast('No se pudo reconectar a Supabase; seguimos en modo demostración.');
+      refrescarTodo().catch(() => {});
+    });
+  } else {
+    refrescarTodo().catch(e => toast('Error al cargar los datos: ' + e.message));
+  }
+}
+init();
+</script>
+
+
+</body></html>
