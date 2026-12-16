@@ -765,6 +765,23 @@ function activarSolapaModal(grupo, solapa) {
   });
 }
 
+document.addEventListener('click', e => {
+  const tab = e.target.closest('.solapa-tab');
+  if (tab) {
+    const nav = tab.closest('.solapas-nav');
+    if (nav && nav.dataset.grupoSolapas) {
+      const grupo = nav.dataset.grupoSolapas;
+      const solapa = tab.dataset.solapa || tab.dataset.solapaVecino || tab.dataset.solapaReporte;
+      if (solapa) activarSolapaModal(grupo, solapa);
+      return;
+    }
+  }
+  const b = e.target.closest('[data-accion]');
+  if (!b) return;
+  const acc = b.dataset.accion;
+  if (ACCIONES[acc]) ACCIONES[acc](b.dataset.id, b);
+});
+
 function persistirDemo(clave){
   if (LS.guardar(clave, state[clave])) return;
   // Sin espacio: se guarda sin fotos para no perder los datos
