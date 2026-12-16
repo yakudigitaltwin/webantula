@@ -1,9 +1,9 @@
-<!DOCTYPE html>
-<!-- saved from url=(0034)https://webantula-22fy.vercel.app/ -->
-<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Junta Vecinal · Junta Vecinal</title>
+<title>Junta Vecinal Barrio Mama Antula · Seguridad y Servicios</title>
 <meta name="description" content="Aplicación comunitaria de la junta de vecinos: botón SOS, reportes de servicios urbanos, directorio de vecinos y mapa del barrio.">
 <style>
 :root{
@@ -108,6 +108,14 @@ main{max-width:1080px;margin:0 auto;padding:18px 16px 48px}
 .filtro{background:#fff;border:1.5px solid var(--borde);border-radius:999px;padding:6px 13px;font-size:.8rem;font-weight:600;color:var(--gris);cursor:pointer}
 .filtro.activa{background:var(--azul-osc);border-color:var(--azul-osc);color:#fff}
 
+/* Solapas (Tabs) */
+.solapas-nav{display:flex;gap:4px;border-bottom:2px solid var(--borde);margin-bottom:14px;background:#f7fafc;padding:4px 4px 0;border-radius:10px 10px 0 0;overflow-x:auto}
+.solapa-tab{background:none;border:none;border-bottom:3px solid transparent;padding:7px 13px;font-size:.84rem;font-weight:600;color:var(--gris);cursor:pointer;white-space:nowrap;transition:all .15s ease;border-radius:6px 6px 0 0}
+.solapa-tab:hover{background:rgba(21,94,147,.08);color:var(--azul-osc)}
+.solapa-tab.activa{color:var(--azul-osc);border-bottom-color:var(--azul);background:#fff;font-weight:700}
+.solapa-contenido{display:none}
+.solapa-contenido.activa{display:block}
+
 /* Directorio */
 .grilla-vecinos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .vecino .fila-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -203,7 +211,7 @@ textarea{resize:vertical;min-height:74px}
   </div>
   <nav class="tabs" aria-label="Secciones">
     <button data-vista="inicio" class="activa">🏠 Inicio</button>
-    <button data-vista="seguridad" class="">🚨 Seguridad</button>
+    <button data-vista="seguridad">🚨 Seguridad</button>
     <button data-vista="reportes">📋 Reportes</button>
     <button data-vista="vecinos">👥 Vecinos</button>
     <button data-vista="mapa">🗺️ Mapa</button>
@@ -212,7 +220,7 @@ textarea{resize:vertical;min-height:74px}
 
 <nav class="bottom-nav" aria-label="Secciones">
   <button data-vista="inicio" class="activa"><span class="ico">🏠</span>Inicio</button>
-  <button data-vista="seguridad" class=""><span class="ico">🚨</span>Seguridad</button>
+  <button data-vista="seguridad"><span class="ico">🚨</span>Seguridad</button>
   <button data-vista="reportes"><span class="ico">📋</span>Reportes</button>
   <button data-vista="vecinos"><span class="ico">👥</span>Vecinos</button>
   <button data-vista="mapa"><span class="ico">🗺️</span>Mapa</button>
@@ -222,12 +230,14 @@ textarea{resize:vertical;min-height:74px}
 
   <!-- ============ INICIO ============ -->
   <section class="vista activa" id="vista-inicio">
-    <div class="aviso-modo demo" id="aviso-modo"><b>Modo demostración.</b> Estás viendo datos de ejemplo guardados solo en este navegador, para probar la app con calma. Conecta el proyecto de Supabase en ⚙️ para que todo el barrio comparta la misma información (capítulo 07 de la guía).</div>
-    <div class="grilla-stats" id="grilla-stats"><div class="stat"><div class="num">🚨 0</div><div class="rotulo">Alertas activas</div></div><div class="stat"><div class="num">🗓️ 1</div><div class="rotulo">Alertas (7 días)</div></div><div class="stat"><div class="num">🔧 3</div><div class="rotulo">Reportes abiertos</div></div><div class="stat"><div class="num">👥 4</div><div class="rotulo">Vecinos registrados</div></div></div>
+    <div class="aviso-modo demo" id="aviso-modo">
+      <b>Modo demostración.</b> Estás viendo datos de ejemplo guardados solo en este navegador. Conecta el proyecto de Supabase en ⚙️ para que todo el barrio comparta la misma información (capítulo 07 de la guía).
+    </div>
+    <div class="grilla-stats" id="grilla-stats"></div>
     <div class="tarjeta">
       <h3>📞 Teléfonos de emergencia</h3>
       <p class="sub" style="margin-bottom:10px">Toca un número para llamar directo. Ajusta los teléfonos de tu país en ⚙️.</p>
-      <div class="lista-telefonos" id="lista-telefonos"><a class="tel" href="tel:911"><span class="icono">📞</span><span><b>Policía</b><span>911</span></span></a><a class="tel" href="tel:100"><span class="icono">📞</span><span><b>Bomberos</b><span>100</span></span></a><a class="tel" href="tel:107"><span class="icono">📞</span><span><b>SAME</b><span>107</span></span></a></div>
+      <div class="lista-telefonos" id="lista-telefonos"></div>
     </div>
     <div class="tarjeta">
       <h3>¿Cómo funciona?</h3>
@@ -251,7 +261,7 @@ textarea{resize:vertical;min-height:74px}
       <button class="filtro" data-filtro-alerta="atendida">Atendidas</button>
       <button class="filtro" data-filtro-alerta="resuelta">Resueltas</button>
     </div>
-    <div class="lista" id="lista-alertas"><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#d9770622;color:#d97706">👁️ Situación sospechosa</span><span class="etiqueta" style="background:#d9770622;color:#d97706">Atendida</span><span class="cuando">hace 3 días</span></div><p class="descripcion">Dos personas forcejeando con la reja del pasaje; se acercaron y se retiraron.</p><div class="direccion">📍 Pasaje Copihue 45<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4522" data-lng="-70.6635">Ver en mapa</button></div><div class="autor">Reportada por Carolina Soto</div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#ea580c22;color:#ea580c">🔦 Robo reciente</span><span class="etiqueta" style="background:#16a34a22;color:#16a34a">Resuelta</span><span class="cuando">2 dic 2026</span></div><p class="descripcion">Le quitaron la bicicleta a un joven frente al minimarket.</p><div class="direccion">📍 Av. Los Alerces 1201<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4551" data-lng="-70.6601">Ver en mapa</button></div><div class="autor">Reportada por Jorge Riquelme</div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#7c3aed22;color:#7c3aed">💥 Accidente</span><span class="etiqueta" style="background:#16a34a22;color:#16a34a">Resuelta</span><span class="cuando">29 nov 2026</span></div><p class="descripcion">Colisión menor entre dos autos; sin heridos, llegó la Policía.</p><div class="direccion">📍 Calle Los Aromos con Los Boldos<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4498" data-lng="-70.6568">Ver en mapa</button></div><div class="autor">Reportada por María Fernández</div></article></div>
+    <div class="lista" id="lista-alertas"></div>
   </section>
 
   <!-- ============ REPORTES ============ -->
@@ -262,6 +272,12 @@ textarea{resize:vertical;min-height:74px}
       <button class="btn mini" data-accion="abrir-reporte">＋ Nuevo reporte</button>
     </div>
     <p class="sub">Luminarias, basura, baches, fugas de agua, árboles, grafiti y otros. Con foto, dirección y estado: «recibido», «en proceso», «resuelto» o «rechazado».</p>
+    <div class="solapas-nav" id="solapas-vista-reportes" data-grupo-solapas="vista-reportes">
+      <button type="button" class="solapa-tab activa" data-solapa-reporte="alias">🏷️ Alias / Título</button>
+      <button type="button" class="solapa-tab" data-solapa-reporte="direccion">📍 Dirección</button>
+      <button type="button" class="solapa-tab" data-solapa-reporte="barrio">🏘️ Barrio</button>
+      <button type="button" class="solapa-tab" data-solapa-reporte="otros">📋 Otros datos</button>
+    </div>
     <div class="filtros" id="filtros-reportes">
       <button class="filtro activa" data-filtro-reporte="todos">Todos</button>
       <button class="filtro" data-filtro-reporte="recibido">Recibidos</button>
@@ -269,7 +285,7 @@ textarea{resize:vertical;min-height:74px}
       <button class="filtro" data-filtro-reporte="resuelto">Resueltos</button>
       <button class="filtro" data-filtro-reporte="rechazado">Rechazados</button>
     </div>
-    <div class="lista" id="lista-reportes"><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#e7f1f9;color:#0d3a5c">🛣️ Baches</span><span class="etiqueta" style="background:#dc262622;color:#dc2626">Prioridad Alta</span><span class="etiqueta" style="background:#ea580c22;color:#ea580c">Recibido</span><span class="cuando">hace 2 días</span></div><h3 style="margin:6px 0 2px">Bache grande frente al número 340</h3><div class="direccion">📍 Calle Los Boldos 340<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4505" data-lng="-70.6579">Ver en mapa</button></div><div class="autor">Reportado por Pedro Herrera</div><div class="acciones-estado"><span style="font-size:.78rem;color:var(--gris);align-self:center">Estado:</span><select class="mini-select" data-estado-reporte="" data-id="3b3dd24e-339a-403a-ae2b-6a2e7cb6055d" aria-label="Estado del reporte"><option value="recibido" selected="">Recibido</option><option value="en_proceso">En proceso</option><option value="resuelto">Resuelto</option><option value="rechazado">Rechazado</option></select></div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#e7f1f9;color:#0d3a5c">💡 Alumbrado</span><span class="etiqueta" style="background:#dc262622;color:#dc2626">Prioridad Alta</span><span class="etiqueta" style="background:#ea580c22;color:#ea580c">Recibido</span><span class="cuando">hace 4 días</span></div><h3 style="margin:6px 0 2px">Luminaria quemada en pasaje Los Notros</h3><div class="direccion">📍 Pasaje Los Notros 22<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4536" data-lng="-70.6622">Ver en mapa</button></div><div class="autor">Reportado por Carolina Soto</div><div class="acciones-estado"><span style="font-size:.78rem;color:var(--gris);align-self:center">Estado:</span><select class="mini-select" data-estado-reporte="" data-id="e6e45eec-1905-4e2b-841c-0fd370b0ed59" aria-label="Estado del reporte"><option value="recibido" selected="">Recibido</option><option value="en_proceso">En proceso</option><option value="resuelto">Resuelto</option><option value="rechazado">Rechazado</option></select></div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#e7f1f9;color:#0d3a5c">🗑️ Basura</span><span class="etiqueta" style="background:#d9770622;color:#d97706">Prioridad Media</span><span class="etiqueta" style="background:#2563eb22;color:#2563eb">En proceso</span><span class="cuando">hace 6 días</span></div><h3 style="margin:6px 0 2px">Basura acumulada en la esquina de la plaza</h3><div class="direccion">📍 Plaza del barrio, esquina poniente<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.4514" data-lng="-70.661">Ver en mapa</button></div><div class="autor">Reportado por María Fernández</div><div class="acciones-estado"><span style="font-size:.78rem;color:var(--gris);align-self:center">Estado:</span><select class="mini-select" data-estado-reporte="" data-id="645854be-ee3d-4918-a64e-1a0ceae6b750" aria-label="Estado del reporte"><option value="recibido">Recibido</option><option value="en_proceso" selected="">En proceso</option><option value="resuelto">Resuelto</option><option value="rechazado">Rechazado</option></select></div></article><article class="tarjeta"><div class="encabezado-alerta"><span class="etiqueta" style="background:#e7f1f9;color:#0d3a5c">🌳 Árboles</span><span class="etiqueta" style="background:#d9770622;color:#d97706">Prioridad Media</span><span class="etiqueta" style="background:#16a34a22;color:#16a34a">Resuelto</span><span class="cuando">30 nov 2026</span></div><h3 style="margin:6px 0 2px">Rama peligrosa sobre la vereda</h3><div class="direccion">📍 Av. Los Alerces 870<button class="enlace-mapa" data-accion="ver-mapa" data-lat="-33.456" data-lng="-70.6592">Ver en mapa</button></div><div class="autor">Reportado por Jorge Riquelme</div><div class="acciones-estado"><span style="font-size:.78rem;color:var(--gris);align-self:center">Estado:</span><select class="mini-select" data-estado-reporte="" data-id="132d12a8-0bbf-470d-a246-9161ae8ad846" aria-label="Estado del reporte"><option value="recibido">Recibido</option><option value="en_proceso">En proceso</option><option value="resuelto" selected="">Resuelto</option><option value="rechazado">Rechazado</option></select></div></article></div>
+    <div class="lista" id="lista-reportes"></div>
   </section>
 
   <!-- ============ VECINOS ============ -->
@@ -279,7 +295,13 @@ textarea{resize:vertical;min-height:74px}
       <button class="btn mini" data-accion="abrir-vecino">＋ Registrar vecino</button>
     </div>
     <p class="sub">La ficha de contactos del barrio: teléfonos y oficios para emergencias y para organizarse. Regístrate solo con tus datos y decide qué compartir.</p>
-    <div class="grilla-vecinos" id="lista-vecinos"><article class="tarjeta vecino"><div class="fila-top"><span class="avatar">MF</span><h3>María Fernández</h3></div><span class="etiqueta voluntario-chip" style="margin-bottom:6px">🛡️ Voluntario de seguridad</span><div><span class="etiqueta chip-oficio">Coordinadora de la directiva</span></div><div class="datos-vecino">📍 Pasaje Copihue 12</div><div class="fila-botones" style="margin-top:9px"><a class="btn mini" href="tel:+56 9 6123 4501">📞 Llamar</a><a class="btn mini exito" href="https://wa.me/56961234501" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn mini secundario" href="mailto:maria.fernandez@ejemplo.cl">✉️ Correo</a></div></article><article class="tarjeta vecino"><div class="fila-top"><span class="avatar">JR</span><h3>Jorge Riquelme</h3></div><div><span class="etiqueta chip-oficio">Plomero</span></div><div class="datos-vecino">📍 Av. Los Alerces 340</div><div class="fila-botones" style="margin-top:9px"><a class="btn mini" href="tel:+56 9 7234 5602">📞 Llamar</a><a class="btn mini exito" href="https://wa.me/56972345602" target="_blank" rel="noopener">💬 WhatsApp</a></div></article><article class="tarjeta vecino"><div class="fila-top"><span class="avatar">CV</span><h3>Claudia Vásquez</h3></div><div><span class="etiqueta chip-oficio">Electricista</span></div><div class="datos-vecino">📍 Calle Los Boldos 155</div><div class="fila-botones" style="margin-top:9px"><a class="btn mini" href="tel:+56 9 8345 6703">📞 Llamar</a><a class="btn mini exito" href="https://wa.me/56983456703" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn mini secundario" href="mailto:claudia.vasquez@ejemplo.cl">✉️ Correo</a></div></article><article class="tarjeta vecino"><div class="fila-top"><span class="avatar">PH</span><h3>Pedro Herrera</h3></div><span class="etiqueta voluntario-chip" style="margin-bottom:6px">🛡️ Voluntario de seguridad</span><div><span class="etiqueta chip-oficio">Primeros auxilios</span></div><div class="datos-vecino">📍 Pasaje Los Notros 8</div><div class="fila-botones" style="margin-top:9px"><a class="btn mini" href="tel:+56 9 9456 7804">📞 Llamar</a><a class="btn mini exito" href="https://wa.me/56994567804" target="_blank" rel="noopener">💬 WhatsApp</a></div></article></div>
+    <div class="solapas-nav" id="solapas-vista-vecinos" data-grupo-solapas="vista-vecinos" style="margin-top:10px">
+      <button type="button" class="solapa-tab activa" data-solapa-vecino="alias">🏷️ Alias / Nombre</button>
+      <button type="button" class="solapa-tab" data-solapa-vecino="direccion">📍 Dirección</button>
+      <button type="button" class="solapa-tab" data-solapa-vecino="barrio">🏘️ Barrio</button>
+      <button type="button" class="solapa-tab" data-solapa-vecino="otros">📋 Otros datos</button>
+    </div>
+    <div class="grilla-vecinos" id="lista-vecinos"></div>
   </section>
 
   <!-- ============ MAPA ============ -->
@@ -288,10 +310,10 @@ textarea{resize:vertical;min-height:74px}
     <p class="sub">Alertas de los últimos 7 días y reportes con ubicación adjunta. Toca un pin para ver el detalle; usa «Ver en mapa» en cualquier tarjeta para volar hasta el punto.</p>
     <div class="contenedor-mapa">
       <div id="mapa"></div>
-      <div class="capa-mapa" id="mapa-cargando" hidden="">📡 Cargando el mapa del barrio…<br><small>MapLibre GL + OpenStreetMap (sin clave de API)</small></div>
-      <div class="capa-mapa" id="mapa-error" hidden="">⚠️ No se pudo cargar el mapa.<br><small>Revisa la conexión a internet y abre la pestaña Mapa de nuevo.</small></div>
-      <div class="capa-mapa" id="mapa-vacio" hidden="">🗺️ Aún no hay alertas ni reportes con ubicación.<br><small>Al enviar una alerta, pulsa «Ajustar mi ubicación GPS» para que aparezca aquí.</small></div>
-      <div class="leyenda" id="leyenda"><b>Colores de los pines</b><div class="item"><span class="punto-mapa" style="background:#dc2626"></span>Alerta activa</div><div class="item"><span class="punto-mapa" style="background:#d97706"></span>Alerta atendida</div><div class="item"><span class="punto-mapa" style="background:#ea580c"></span>Reporte recibido</div><div class="item"><span class="punto-mapa" style="background:#2563eb"></span>Reporte en proceso</div><div class="item"><span class="punto-mapa" style="background:#16a34a"></span>Resuelto</div></div>
+      <div class="capa-mapa" id="mapa-cargando" hidden>📡 Cargando el mapa del barrio…<br><small>MapLibre GL + OpenStreetMap (sin clave de API)</small></div>
+      <div class="capa-mapa" id="mapa-error" hidden>⚠️ No se pudo cargar el mapa.<br><small>Revisa la conexión a internet y abre la pestaña Mapa de nuevo.</small></div>
+      <div class="capa-mapa" id="mapa-vacio" hidden>🗺️ Aún no hay alertas ni reportes con ubicación.<br><small>Al enviar una alerta, pulsa «Ajustar mi ubicación GPS» para que aparezca aquí.</small></div>
+      <div class="leyenda" id="leyenda"></div>
     </div>
   </section>
 
@@ -322,7 +344,7 @@ textarea{resize:vertical;min-height:74px}
     </div>
     <div class="campo">
       <label>Dirección <span class="opcional">(referencia del lugar)</span></label>
-      <input type="text" id="sos-direccion" placeholder="Ej: Av. Los Alerces 1201, esquina norte">
+      <input type="text" id="sos-direccion" placeholder="Ej: Manzana 40 Lote 12, Barrio Mama Antula">
     </div>
     <div class="campo">
       <label>Ubicación GPS <span class="opcional">(recomendado)</span></label>
@@ -344,47 +366,76 @@ textarea{resize:vertical;min-height:74px}
       <h2>📋 Nuevo reporte</h2>
       <p>El reporte queda con estado «recibido» y la directiva lo gestiona con el municipio.</p>
     </div>
-    <div class="campo">
-      <label>Categoría</label>
-      <div class="chips" data-grupo="categoria-reporte" data-valor="">
-        <button type="button" class="chip" data-valor="alumbrado">💡 Alumbrado</button>
-        <button type="button" class="chip" data-valor="basura">🗑️ Basura</button>
-        <button type="button" class="chip" data-valor="baches">🛣️ Baches</button>
-        <button type="button" class="chip" data-valor="agua">💧 Fuga de agua</button>
-        <button type="button" class="chip" data-valor="arboles">🌳 Árboles</button>
-        <button type="button" class="chip" data-valor="grafiti">🎨 Grafiti</button>
-        <button type="button" class="chip" data-valor="otro">❓ Otro</button>
+
+    <!-- Solapas (Tabs) -->
+    <div class="solapas-nav" data-grupo-solapas="modal-reporte">
+      <button type="button" class="solapa-tab activa" data-solapa="alias">Alias</button>
+      <button type="button" class="solapa-tab" data-solapa="direccion">Dirección</button>
+      <button type="button" class="solapa-tab" data-solapa="barrio">Barrio</button>
+      <button type="button" class="solapa-tab" data-solapa="otros">Otros</button>
+    </div>
+
+    <!-- Contenido Solapa: Alias -->
+    <div class="solapa-contenido activa" data-solapa-panel="modal-reporte-alias">
+      <div class="campo">
+        <label>Alias / Título</label>
+        <input type="text" id="rep-titulo" placeholder="Alias o título del reporte (ej: Luminaria quemada en…)" required>
       </div>
     </div>
-    <div class="campo">
-      <label>Título</label>
-      <input type="text" id="rep-titulo" placeholder="Luminaria quemada en…" required="">
-    </div>
-    <div class="campo">
-      <label>Dirección</label>
-      <input type="text" id="rep-direccion" placeholder="Calle y número o referencia">
-    </div>
-    <div class="campo">
-      <label>Prioridad</label>
-      <select id="rep-prioridad">
-        <option value="baja">Baja</option>
-        <option value="media" selected="">Media</option>
-        <option value="alta">Alta (riesgo para las personas)</option>
-      </select>
-    </div>
-    <div class="campo">
-      <label>Foto <span class="opcional">(se comprime automáticamente)</span></label>
-      <input type="file" id="rep-foto" accept="image/*">
-      <div class="preview-foto" id="rep-foto-preview" hidden="">
-        <img alt="Vista previa de la foto del reporte">
-        <button type="button" data-accion="quitar-foto">Quitar foto</button>
+
+    <!-- Contenido Solapa: Dirección -->
+    <div class="solapa-contenido" data-solapa-panel="modal-reporte-direccion">
+      <div class="campo">
+        <label>Dirección</label>
+        <input type="text" id="rep-direccion" placeholder="Calle y número o referencia">
+      </div>
+      <div class="campo">
+        <label>Ubicación GPS <span class="opcional">(para el mapa del barrio)</span></label>
+        <button type="button" class="btn secundario mini" data-accion="gps-reporte">📍 Ajustar mi ubicación GPS</button>
+        <span class="estado-gps" id="rep-gps-estado">Sin ubicación adjunta (opcional)</span>
       </div>
     </div>
-    <div class="campo">
-      <label>Ubicación GPS <span class="opcional">(para el mapa del barrio)</span></label>
-      <button type="button" class="btn secundario mini" data-accion="gps-reporte">📍 Ajustar mi ubicación GPS</button>
-      <span class="estado-gps" id="rep-gps-estado">Sin ubicación adjunta (opcional)</span>
+
+    <!-- Contenido Solapa: Barrio -->
+    <div class="solapa-contenido" data-solapa-panel="modal-reporte-barrio">
+      <div class="campo">
+        <label>Barrio</label>
+        <input type="text" id="rep-barrio" placeholder="Nombre del barrio o sector">
+      </div>
     </div>
+
+    <!-- Contenido Solapa: Otros -->
+    <div class="solapa-contenido" data-solapa-panel="modal-reporte-otros">
+      <div class="campo">
+        <label>Categoría</label>
+        <div class="chips" data-grupo="categoria-reporte" data-valor="">
+          <button type="button" class="chip" data-valor="alumbrado">💡 Alumbrado</button>
+          <button type="button" class="chip" data-valor="basura">🗑️ Basura</button>
+          <button type="button" class="chip" data-valor="baches">🛣️ Baches</button>
+          <button type="button" class="chip" data-valor="agua">💧 Fuga de agua</button>
+          <button type="button" class="chip" data-valor="arboles">🌳 Árboles</button>
+          <button type="button" class="chip" data-valor="grafiti">🎨 Grafiti</button>
+          <button type="button" class="chip" data-valor="otro">❓ Otro</button>
+        </div>
+      </div>
+      <div class="campo">
+        <label>Prioridad</label>
+        <select id="rep-prioridad">
+          <option value="baja">Baja</option>
+          <option value="media" selected>Media</option>
+          <option value="alta">Alta (riesgo para las personas)</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Foto <span class="opcional">(se comprime automáticamente)</span></label>
+        <input type="file" id="rep-foto" accept="image/*">
+        <div class="preview-foto" id="rep-foto-preview" hidden>
+          <img alt="Vista previa de la foto del reporte">
+          <button type="button" data-accion="quitar-foto">Quitar foto</button>
+        </div>
+      </div>
+    </div>
+
     <div class="fila-botones" style="margin-top:16px">
       <button type="submit" class="btn" style="flex:1">Enviar reporte</button>
       <button type="button" class="btn fantasma" data-accion="cerrar-modal">Cancelar</button>
@@ -400,29 +451,58 @@ textarea{resize:vertical;min-height:74px}
       <h2>👥 Registro de vecino</h2>
       <p>Ingresa solo tus datos, con tu consentimiento. Quien no quiera mostrar el teléfono puede dejarlo vacío y poner solo el correo.</p>
     </div>
-    <div class="campo">
-      <label>Nombre</label>
-      <input type="text" id="vec-nombre" placeholder="Nombre y apellido" required="">
+
+    <!-- Solapas (Tabs) -->
+    <div class="solapas-nav" data-grupo-solapas="modal-vecino">
+      <button type="button" class="solapa-tab activa" data-solapa="alias">Alias</button>
+      <button type="button" class="solapa-tab" data-solapa="direccion">Dirección</button>
+      <button type="button" class="solapa-tab" data-solapa="barrio">Barrio</button>
+      <button type="button" class="solapa-tab" data-solapa="otros">Otros</button>
     </div>
-    <div class="campo">
-      <label>Dirección</label>
-      <input type="text" id="vec-direccion" placeholder="Calle y número">
+
+    <!-- Contenido Solapa: Alias -->
+    <div class="solapa-contenido activa" data-solapa-panel="modal-vecino-alias">
+      <div class="campo">
+        <label>Alias / Nombre</label>
+        <input type="text" id="vec-nombre" placeholder="Alias o nombre completo" required>
+      </div>
     </div>
-    <div class="campo">
-      <label>Teléfono <span class="opcional">(con código de país, ej: +56 9 1234 5678)</span></label>
-      <input type="tel" id="vec-telefono" placeholder="+56 9 1234 5678">
+
+    <!-- Contenido Solapa: Dirección -->
+    <div class="solapa-contenido" data-solapa-panel="modal-vecino-direccion">
+      <div class="campo">
+        <label>Dirección</label>
+        <input type="text" id="vec-direccion" placeholder="Calle y número">
+      </div>
     </div>
-    <div class="campo">
-      <label>Correo <span class="opcional">(opcional)</span></label>
-      <input type="email" id="vec-email" placeholder="correo@ejemplo.cl">
+
+    <!-- Contenido Solapa: Barrio -->
+    <div class="solapa-contenido" data-solapa-panel="modal-vecino-barrio">
+      <div class="campo">
+        <label>Barrio</label>
+        <input type="text" id="vec-barrio" placeholder="Nombre del barrio o sector">
+      </div>
     </div>
-    <div class="campo">
-      <label>Oficio o en qué puede ayudar</label>
-      <input type="text" id="vec-oficio" placeholder="Plomero, electricista, primeros auxilios, poda de árboles…">
+
+    <!-- Contenido Solapa: Otros -->
+    <div class="solapa-contenido" data-solapa-panel="modal-vecino-otros">
+      <div class="campo">
+        <label>Teléfono <span class="opcional">(con código de país, ej: +56 9 1234 5678)</span></label>
+        <input type="tel" id="vec-telefono" placeholder="+56 9 1234 5678">
+      </div>
+      <div class="campo">
+        <label>Correo <span class="opcional">(opcional)</span></label>
+        <input type="email" id="vec-email" placeholder="correo@ejemplo.cl">
+      </div>
+      <div class="campo">
+        <label>Oficio o en qué puede ayudar</label>
+        <input type="text" id="vec-oficio" placeholder="Plomero, electricista, primeros auxilios, poda de árboles…">
+      </div>
+      <div class="campo">
+        <label class="check-linea"><input type="checkbox" id="vec-voluntario"> Soy voluntario/a de seguridad vecinal 🛡️</label>
+      </div>
     </div>
-    <div class="campo">
-      <label class="check-linea"><input type="checkbox" id="vec-voluntario"> Soy voluntario/a de seguridad vecinal 🛡️</label>
-    </div>
+
     <div class="fila-botones" style="margin-top:16px">
       <button type="submit" class="btn" style="flex:1">Registrarme</button>
       <button type="button" class="btn fantasma" data-accion="cerrar-modal">Cancelar</button>
@@ -459,7 +539,7 @@ textarea{resize:vertical;min-height:74px}
     <div class="grupo-config">
       <h3>☁️ Conexión con Supabase</h3>
       <p class="modal-sub">Datos públicos del proyecto: en el panel de Supabase entra a <b>Project Settings → API</b> y copia la <b>Project URL</b> y la <b>anon public key</b> (la que empieza con «eyJ…»). Ojo: nunca la <i>service_role</i>.</p>
-      <div class="estado-sb" id="conexion-estado">Modo demostración local: todo se guarda solo en este navegador.</div>
+      <div class="estado-sb" id="conexion-estado">Modo demostración local</div>
       <div class="campo"><label>Project URL</label><input type="url" id="sb-url" placeholder="https://abcxylvzzy.supabase.co"></div>
       <div class="campo"><label>Anon public key</label><input type="text" id="sb-key" placeholder="eyJhbGciOi…"></div>
       <div class="fila-botones">
@@ -634,7 +714,7 @@ function datosDemo(){
         direccion:'Entrada Barrio Mama Antula', lat:-27.7037, lng:-64.2381, reportado_por:'María Fernández' }
     ],
     reportes: [
-      { id: uid(), created_at: dias(1), categoria:'baches', titulo:'Bache grande frente a manzana 40',
+      { id: uid(), created_at: dias(1), categoria:'baches', titulo:'Bache grande frente al número 340',
         direccion:'Manzana 40, frente a espacio verde', prioridad:'alta', estado:'recibido',
         foto_url:null, lat:-27.7075, lng:-64.2430, reportado_por:'Pedro Herrera' },
       { id: uid(), created_at: dias(3), categoria:'alumbrado', titulo:'Luminaria quemada en pasaje interno',
@@ -668,9 +748,15 @@ const state = {
   modo:'demo', sb:null, canal:null,
   alertas:[], reportes:[], vecinos:[],
   filtroAlerta:'todas', filtroReporte:'todos',
+  solapaVecino: 'alias', solapaReporte: 'alias',
   gpsSOS:null, gpsReporte:null, fotoTmp:null,
   mapa:null, marcadores:[], destinoMapa:null
 };
+
+function activarSolapaModal(grupo, solapa) {
+  $$(`.solapas-nav[data-grupo-solapas="${grupo}"] .solapa-tab`).forEach(b => b.classList.toggle('activa', (b.dataset.solapa || b.dataset.solapaVecino || b.dataset.solapaReporte) === solapa));
+  $$( `[data-solapa-panel^="${grupo}-"]`).forEach(p => p.classList.toggle('activa', p.dataset.solapaPanel === `${grupo}-${solapa}`));
+}
 
 function persistirDemo(clave){
   if (LS.guardar(clave, state[clave])) return;
@@ -1067,7 +1153,7 @@ async function abrirMapa(){
       }
     }
     try {
-      state.mapa = new maplibregl.Map({ container:'mapa', style: ESTILO_MAPA, center: [-70.66, -33.45], zoom: 12 });
+      state.mapa = new maplibregl.Map({ container:'mapa', style: ESTILO_MAPA, center: [-64.243, -27.704], zoom: 15 });
       state.mapa.addControl(new maplibregl.NavigationControl(), 'top-right');
       state.mapa.addControl(new maplibregl.GeolocateControl({ positionOptions:{ enableHighAccuracy:true }, trackUserLocation:true }), 'top-right');
     } catch(e){
@@ -1244,7 +1330,7 @@ function llenarConfigForm(){
   renderConexion();
 }
 function guardarAjustes(){
-  CFG.barrio = $('#cfg-barrio').value.trim() || 'Nuestro Barrio';
+  CFG.barrio = $('#cfg-barrio').value.trim() || 'JUNTA VECINAL BARRIO MAMA ANTULA';
   CFG.persona = $('#cfg-persona').value.trim();
   const tels = [];
   for (let i = 1; i <= 3; i++){
@@ -1422,6 +1508,5 @@ function init(){
 }
 init();
 </script>
-
-
-</body></html>
+</body>
+</html>
