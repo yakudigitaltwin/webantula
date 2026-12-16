@@ -754,8 +754,15 @@ const state = {
 };
 
 function activarSolapaModal(grupo, solapa) {
-  $$(`.solapas-nav[data-grupo-solapas="${grupo}"] .solapa-tab`).forEach(b => b.classList.toggle('activa', (b.dataset.solapa || b.dataset.solapaVecino || b.dataset.solapaReporte) === solapa));
-  $$( `[data-solapa-panel^="${grupo}-"]`).forEach(p => p.classList.toggle('activa', p.dataset.solapaPanel === `${grupo}-${solapa}`));
+  $$(`.solapas-nav[data-grupo-solapas="${grupo}"] .solapa-tab`).forEach(b => {
+    const s = b.dataset.solapa || b.dataset.solapaVecino || b.dataset.solapaReporte;
+    b.classList.toggle('activa', s === solapa);
+  });
+  $$(`[data-solapa-panel]`).forEach(p => {
+    if (p.dataset.solapaPanel.startsWith(grupo + '-')) {
+      p.classList.toggle('activa', p.dataset.solapaPanel === grupo + '-' + solapa);
+    }
+  });
 }
 
 function persistirDemo(clave){
